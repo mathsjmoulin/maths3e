@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maths 3e – Automatismes</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🧮%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f4f6ff;--card:#fff;--ink:#1b2559;--mut:#5d668f;--pri:#3a4de0;--on:#fff;--ok:#16a085;--ko:#e8505b;--gold:#ffc83d;--line:#d9ddf5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111633;--card:#1c2350;--ink:#eef0ff;--mut:#a3abd6;--pri:#7d8cff;--on:#10153a;--ok:#3ed1b3;--ko:#ff7d86;--line:#2d3670}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 calc(18px*var(--f,1))/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:480px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:28px;font-weight:800;margin:6px 0 4px}h2{font-size:20px;font-weight:800;margin:20px 0 4px}
+p{margin:0 0 12px;color:var(--mut)}
+button,input{font:inherit;color:inherit}
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:14px;background:var(--pri);color:var(--on);font-weight:800;font-size:17px;margin-top:10px;cursor:pointer}
+.btn:disabled{opacity:.4}.btn.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.go{position:sticky;bottom:10px}
+.mode{display:flex;gap:12px;align-items:center;text-align:left;width:100%;padding:14px;margin-top:10px;border:2px solid var(--line);border-radius:16px;background:var(--card);cursor:pointer}
+.mode b{display:block;font-weight:800}.mode small{color:var(--mut);font-weight:600}.mode .ic{font-size:28px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;margin-top:12px}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:6px 0 14px}.bar i{display:block;height:100%;background:var(--pri);transition:width .3s}
+.q{font-size:calc(22px*var(--f,1));font-weight:800;margin:0 0 14px;color:var(--ink);line-height:1.75}
+.kind{font-size:14px;margin:0 0 6px}
+.opt{display:block;width:100%;text-align:left;padding:15px 14px;line-height:1.5;margin-top:8px;border:2px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer}
+.opt.ok,.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.opt.ko,.bad{border-color:var(--ko);background:color-mix(in srgb,var(--ko) 18%,transparent)}
+input.ans{width:100%;padding:13px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-size:20px}
+.blank{width:7.5em;padding:2px 8px;border:0;border-bottom:2px solid var(--pri);background:var(--bg);text-align:center;font-size:18px;border-radius:6px 6px 0 0}
+.slot{min-width:5.5em;padding:2px 8px;border:0;border-bottom:2px solid var(--pri);background:var(--bg);text-align:center;border-radius:6px 6px 0 0;cursor:pointer;font-weight:800}
+.fb{margin-top:12px;padding:12px;border-radius:12px;border:2px solid var(--line);line-height:1.7}
+.fb ol{margin:8px 0 0;padding-left:22px;font-weight:600}.fb li{margin-bottom:8px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;font-size:.85em;line-height:1.1}
+.fr i{font-style:normal;padding:0 3px}.fr i:first-child{border-bottom:2px solid currentColor}
+.timer{font-weight:800;color:var(--ko);float:right}
+.chk{display:flex;justify-content:space-between;width:100%;padding:12px 14px;margin-top:8px;border:2px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;text-align:left}
+.chk[aria-pressed=true]{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 14%,transparent)}
+.chk[aria-pressed=true]::after{content:'✓';color:var(--pri);font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{padding:10px 16px;border-radius:20px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-weight:800}
+.chip[aria-pressed=true]{background:var(--pri);color:var(--on);border-color:var(--pri)}.chip:disabled{opacity:.3}
+.badges{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.bd{padding:12px;border:2px solid var(--line);border-radius:14px;background:var(--card);text-align:center;font-size:14px}
+.bd span{display:block;font-size:30px}.bd.off{opacity:.4;filter:grayscale(1)}
+.top{display:flex;justify-content:space-between;align-items:center;color:var(--mut)}
+.top button{background:none;border:0;color:var(--pri);font-weight:800;cursor:pointer}
+details{margin-top:10px;border:2px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}summary{padding:13px 14px;font-weight:800;cursor:pointer;list-style:none;display:flex;justify-content:space-between}summary::-webkit-details-marker{display:none}summary::after{content:'▾';color:var(--mut)}details[open] summary::after{content:'▴'}details .chk{margin:0;border:0;border-top:2px solid var(--line);border-radius:0;background:transparent}.nb{color:var(--pri)}.bdrow{font-size:24px;margin:4px 0 0;letter-spacing:4px}[hidden]{display:none!important}
+.stars{color:#e8a400;letter-spacing:2px;white-space:nowrap;font-weight:800}.lg{border-collapse:collapse;margin:4px 0 14px}.lg th{font-size:13px;padding:4px;text-align:center;font-weight:800}.lg th.r{text-align:left;padding-right:8px}.lc{width:44px;height:44px;border:2px solid var(--line);background:var(--bg);border-radius:8px;font-size:20px;font-weight:800;cursor:pointer}.lc.y{border-color:var(--ok);color:var(--ok)}.lc.n{color:var(--ko)}.card ol{margin:8px 0 0;padding-left:22px}.mgi{width:58px;height:48px;text-align:center;font-size:18px;border:2px solid var(--line);border-radius:8px;background:var(--bg)}.mgc{display:inline-block;width:58px;height:48px;line-height:48px;text-align:center;font-size:18px;border-radius:8px;background:color-mix(in srgb,var(--pri) 14%,transparent)}.pyr{display:flex;flex-direction:column;align-items:center;gap:4px;margin:12px 0}.pyr div{display:flex;gap:4px}.pc{min-width:48px;height:42px;line-height:42px;text-align:center;border:2px solid var(--line);border-radius:8px;background:var(--bg);font-weight:800}.pc.q0{background:var(--gold);color:#1b2559}.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.kb{padding:16px 0;font-size:22px;font-weight:800;border-radius:12px;border:2px solid var(--line);background:var(--card);cursor:pointer}.kb:active{background:var(--line)}.cmq{font-size:34px;font-weight:800;text-align:center;margin:8px 0;color:var(--ink)}.cmd{min-height:46px;font-size:30px;font-weight:800;text-align:center;border-bottom:3px solid var(--pri);color:var(--pri)}.track{margin:10px 0}.lane{position:relative;height:46px;border-bottom:3px dashed var(--line);margin-bottom:8px}.kt{position:absolute;left:0;top:0;font-size:32px}.fl{position:absolute;right:0;top:6px;font-size:28px}.chk[aria-current=true]{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 14%,transparent)}.fg{display:block;margin:6px auto 10px;max-width:360px;width:100%}.fg .tri{fill:color-mix(in srgb,var(--pri) 10%,transparent);stroke:var(--ink);stroke-width:2.5}.fg .ra{fill:none;stroke:var(--ink);stroke-width:2}.fg text{fill:var(--ink);font:700 15px system-ui,sans-serif}.fg .cap{font:600 11px system-ui,sans-serif;fill:var(--mut)}.fg .mkp{fill:none;stroke:var(--ko);stroke-width:3}.fg .mkt{fill:var(--ko)}.fg .hit{stroke:transparent;stroke-width:30;stroke-linecap:round}.fg .sd{cursor:pointer}.fg .bdg{fill:var(--card);stroke:var(--pri);stroke-width:2.5}.fg .bdg.on{fill:var(--pri)}.fg .bt{font:800 16px system-ui,sans-serif}.fg .bdg.on+.bt{fill:var(--on)}.ta{width:100%;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:10px;font:inherit}.top>span>button{margin-left:6px}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style></head><body><main id="app"></main>
+<script>
+let LV=2;const FLV=[0,.5,1,1.6];
+const R=(a,b)=>{const w=b-a;if(LV!=2&&w>3){const f=FLV[LV];if(a>=0)b=a+Math.max(3,Math.round(w*f));else if(b<=0)a=b-Math.max(3,Math.round(w*f));else{a=Math.round(a*f);b=Math.round(b*f)}}return a+Math.floor(Math.random()*(b-a+1))},P=a=>a[Math.floor(Math.random()*a.length)],sh=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+const nz=(a,b)=>{let n=0;while(!n)n=R(a,b);return n};
+const m=n=>String(n).replace('-','−'),par=n=>n<0?'('+m(n)+')':m(n);
+const sg=n=>(n<0?' − ':' + ')+Math.abs(n),tx=n=>n==1?' + x':n==-1?' − x':sg(n)+'x';
+const gcd=(a,b)=>b?gcd(b,a%b):a,sup=n=>[...String(n)].map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join(''),pw=(a,n)=>a+sup(n);
+const fr=s=>s.replace(/\{(\w+)\|(\w+)\}/g,'<span class="fr"><i>$1</i><i>$2</i></span>');
+const norm=s=>String(s).toLowerCase().replace(/pi/g,'π').replace(/\^(\d+)/g,(_,d)=>sup(d)).replace(/[\s%€*×]/g,'').replace(/[−–]/g,'-').replace(',','.');
+const alts=x=>[].concat(x).map(norm);
+const cq=(t,r,w,st)=>k=>({k,t,r,w,st});
+const G={
+subst:()=>{const a=R(2,7),b=R(1,9),x=nz(-5,5),v=a*x+b;return{t:`Calcule A = ${a}x${sg(b)} pour x = ${m(x)}.`,ans:m(v),v,num:1,st:[`On remplace x par ${par(x)} : A = ${a} × ${par(x)}${sg(b)}`,`On calcule d’abord le produit : ${a} × ${par(x)} = ${m(a*x)}`,`A = ${m(a*x)}${sg(b)} = ${m(v)}`]}},
+reduire:()=>{const a=R(2,8),c=R(1,7),b=nz(-6,8),d=nz(-6,8),s=b+d;if(!s)return G.reduire();const ans=`${a+c}x${sg(s)}`;return{t:`Réduis A = ${a}x${sg(b)} + ${c}x${sg(d)}.`,ans,c:[`${a+c}x${sg(-s)}`,`${a+c+s}x`,`${a+c}x²${sg(s)}`,`${a*c}x${sg(s)}`],st:[`On regroupe les termes en x : ${a}x + ${c}x = ${a+c}x`,`On regroupe les nombres : ${m(b)} + ${par(d)} = ${m(s)}`,`A = ${ans}`]}},
+dsim:()=>{const k=R(2,9),b=nz(-7,9),ans=`${k}x${sg(k*b)}`;return{t:`Développe et réduis B = ${k}(x${sg(b)}).`,ans,c:[`${k}x${sg(b)}`,`x${sg(k*b)}`,`${k}x${sg(-k*b)}`],st:[`On applique la distributivité : k(a + b) = k × a + k × b`,`B = ${k} × x + ${k} × ${par(b)}`,`B = ${ans}`]}},
+ddist:()=>{let a=nz(-6,7),b=nz(-6,7);if(a+b==0||a==b){a=3;b=-5}const s=a+b,p=a*b,ans=`x²${tx(s)}${sg(p)}`;return{t:`Développe et réduis C = (x${sg(a)})(x${sg(b)}).`,h:'Pour x² écris x^2 ou x²',ans,c:[`x²${tx(s)}${sg(-p)}`,`x²${sg(p)}`,`x²${tx(p)}${sg(s)}`,`x²${tx(-s)}${sg(p)}`],st:[`Double distributivité : (a + b)(c + d) = ac + ad + bc + bd`,`C = x × x + x × ${par(b)} + ${par(a)} × x + ${par(a)} × ${par(b)} = x²${tx(b)}${tx(a)}${sg(p)}`,`On réduit les termes en x : ${m(b)}x + ${par(a)}x = ${m(s)}x`,`C = ${ans}`]}},
+fact:()=>{const k=R(2,9),b=P([2,3,4,5,6,7,-2,-3,-4,-5]),ans=`${k}(x${sg(b)})`;return{t:`Factorise D = ${k}x${sg(k*b)}.`,h:`Écris par exemple 3(x + 4)`,ans,c:[`${k}(x${sg(-b)})`,`${m(b)}(x${sg(k)})`,`${k}(x${sg(k*b)})`,`${k}x${sg(b)}`],st:[`On repère le facteur commun : ${k}x = ${k} × x et ${m(k*b)} = ${k} × ${par(b)}`,`D = ${k} × x + ${k} × ${par(b)}`,`On met ${k} en facteur : D = ${ans}`,`Vérification : ${k}(x${sg(b)}) = ${k}x${sg(k*b)} ✓`]}},
+frac:()=>{const b=P([2,3,4,5]),mm=P([2,3]),d=b*mm,a=R(1,b-1),c=R(1,d-1),n=a*mm+c,g=gcd(n,d),N=n/g,D=d/g;if(D==1)return G.frac();return{t:`Calcule {${a}|${b}} + {${c}|${d}} (résultat simplifié).`,h:'Écris la fraction sous la forme 5/4',ans:N+'/'+D,d:`{${N}|${D}}`,c:[`{${a+c}|${b+d}}`,`{${n}|${b}}`,`{${N+1}|${D}}`,`{${a+c}|${d}}`],st:[`On met au même dénominateur ${d} : {${a}|${b}} = {${a*mm}|${d}}`,`{${a*mm}|${d}} + {${c}|${d}} = {${n}|${d}}`,g>1?`On simplifie par ${g} : {${n}|${d}} = {${N}|${D}}`:`La fraction est déjà simplifiée.`,`Résultat : {${N}|${D}}`]}},
+pct:()=>{const tt=R(0,3);
+if(tt==1){const N=P([20,25,40,50,200,250]);let k;do{k=R(1,N-1)}while((100*k)%N);const v=100*k/N,dc=String(k/N).replace('.',',');return{t:`Sur ${N} €, on en dépense ${k}. Quel pourcentage de la somme cela représente-t-il ?`,ans:String(v),v,num:1,st:[`Pourcentage = {${k}|${N}} × 100`,`${k} ÷ ${N} = ${dc}`,`${dc} × 100 = ${v} %`]}}
+if(tt==2){const N=20*R(2,12),p=P([10,20,25,50]),r=p*N/100;return{t:`Un article à ${N} € est soldé à −${p} %. Quel est son nouveau prix (en €) ?`,ans:String(N-r),v:N-r,num:1,st:[`Réduction : ${p} % de ${N} = {${p}|100} × ${N} = ${r} €`,`Nouveau prix = ${N} − ${r} = ${N-r} €`]}}
+if(tt==3){const N=20*R(2,12),p=P([10,20,25,50]),r=p*N/100;return{t:`Un loyer de ${N} € augmente de ${p} %. Quel est le nouveau loyer (en €) ?`,ans:String(N+r),v:N+r,num:1,st:[`Augmentation : ${p} % de ${N} = {${p}|100} × ${N} = ${r} €`,`Nouveau loyer = ${N} + ${r} = ${N+r} €`]}}
+const p=P([5,10,20,25,30,50]),k=R(2,12),N=20*k,v=p*k/5,how={5:`5 % = la moitié de 10 % : (${N} ÷ 10) ÷ 2`,10:`10 % = diviser par 10 : ${N} ÷ 10`,20:`20 % = 2 × 10 % : 2 × (${N} ÷ 10)`,25:`25 % = un quart : ${N} ÷ 4`,30:`30 % = 3 × 10 % : 3 × (${N} ÷ 10)`,50:`50 % = la moitié : ${N} ÷ 2`}[p];return{t:`Combien font ${p} % de ${N} ?`,ans:String(v),v,num:1,st:[`${p} % de ${N} = {${p}|100} × ${N}`,`Astuce : ${how}`,`${p} % de ${N} = ${v}`]}},
+puis:()=>{const a=P([2,3,5,10]),mm=R(3,7),n=R(2,mm-1),t=R(0,2);let e,x,st;
+if(t==0){e=`${pw(a,mm)} × ${pw(a,n)}`;x=mm+n;st=[`Même base ${a} : on additionne les exposants`,`${mm} + ${n} = ${x}`]}
+else if(t==1){e=`${pw(a,mm)} ÷ ${pw(a,n)}`;x=mm-n;st=[`Même base ${a} : on soustrait les exposants`,`${mm} − ${n} = ${x}`]}
+else{e=`(${pw(a,mm)})${sup(n)}`;x=mm*n;st=[`Puissance d’une puissance : on multiplie les exposants`,`${mm} × ${n} = ${x}`]}
+const ans=pw(a,x);return{t:`Écris sous la forme d’une seule puissance : ${e}`,h:'Écris par exemple 10^5 ou 10⁵',ans,c:[pw(a,mm*n),pw(a,mm+n),pw(a,mm-n),pw(a,x+1),pw(a,x-1),pw(a,x+2)],st:[...st,`Résultat : ${ans}`]}},
+eq:()=>{const s=nz(-5,8),a=R(2,7),b=nz(-9,9),c=a*s+b;return{t:`Résous ${a}x${sg(b)} = ${m(c)}. Que vaut x ?`,ans:m(s),v:s,num:1,st:[`On enlève ${par(b)} des deux côtés : ${a}x = ${m(c)} ${b<0?'+':'−'} ${Math.abs(b)} = ${m(c-b)}`,`On divise les deux côtés par ${a} : x = ${m(c-b)} ÷ ${a}`,`x = ${m(s)}`,`Vérification : ${a} × ${par(s)}${sg(b)} = ${m(c)} ✓`]}},
+fonc:()=>{const a=nz(-5,6),b=nz(-8,8),x=nz(-4,6),y=a*x+b,f=`f(x) = ${m(a)}x${sg(b)}`;
+if(Math.random()<.5)return{t:`${f}. Quelle est l’image de ${m(x)} ?`,ans:m(y),v:y,num:1,st:[`L’image de ${m(x)} est f(${m(x)}) : on remplace x par ${par(x)}`,`f(${m(x)}) = ${par(a)} × ${par(x)}${sg(b)} = ${m(a*x)}${sg(b)}`,`f(${m(x)}) = ${m(y)}`]};
+return{t:`${f}. Quel est l’antécédent de ${m(y)} ?`,ans:m(x),v:x,num:1,st:[`On cherche x tel que f(x) = ${m(y)} : ${m(a)}x${sg(b)} = ${m(y)}`,`${m(a)}x = ${m(y)} ${b<0?'+':'−'} ${Math.abs(b)} = ${m(y-b)}`,`x = ${m(y-b)} ÷ ${par(a)} = ${m(x)}`]}},
+pyth:()=>{const[p,q,h]=P([[3,4,5],[5,12,13],[6,8,10],[8,15,17],[9,12,15],[7,24,25]]);
+if(Math.random()<.5)return{t:`ABC est rectangle en A, avec AB = ${p} cm et AC = ${q} cm. Calcule BC (en cm).`,fig:triSVG(['A','B','C'],{rp:`${p} cm`,rq:`${q} cm`,pq:'?'},null,false),ans:String(h),v:h,num:1,st:[`ABC est rectangle en A : d’après le théorème de Pythagore, BC² = AB² + AC²`,`BC² = ${p}² + ${q}² = ${p*p} + ${q*q} = ${h*h}`,`BC = √${h*h} = ${h} cm`]};
+return{t:`ABC est rectangle en A, avec BC = ${h} cm et AB = ${p} cm. Calcule AC (en cm).`,fig:triSVG(['A','B','C'],{rp:`${p} cm`,rq:'?',pq:`${h} cm`},null,false),ans:String(q),v:q,num:1,st:[`ABC est rectangle en A : BC² = AB² + AC², donc AC² = BC² − AB²`,`AC² = ${h}² − ${p}² = ${h*h} − ${p*p} = ${q*q}`,`AC = √${q*q} = ${q} cm`]}},
+rel:()=>{const o=R(0,3);let a=nz(-9,9),b=nz(-9,9),t,v,st;
+if(o==0){t=`${par(a)} + ${par(b)}`;v=a+b;st=[a*b>0?`Même signe : on additionne les distances à zéro (${Math.abs(a)} + ${Math.abs(b)}) et on garde le signe commun`:`Signes différents : on soustrait les distances à zéro et on garde le signe du nombre le plus éloigné de 0`,`${par(a)} + ${par(b)} = ${m(v)}`]}
+else if(o==1){t=`${par(a)} − ${par(b)}`;v=a-b;st=[`Soustraire, c’est ajouter l’opposé : ${par(a)} − ${par(b)} = ${par(a)} + ${par(-b)}`,`${par(a)} + ${par(-b)} = ${m(v)}`]}
+else if(o==2){t=`${par(a)} × ${par(b)}`;v=a*b;st=[`Règle des signes : même signe → produit positif ; signes différents → produit négatif`,`${par(a)} × ${par(b)} = ${m(v)}`]}
+else{const q=nz(-9,9);a=b*q;t=`${par(a)} ÷ ${par(b)}`;v=q;st=[`Règle des signes : même signe → quotient positif ; signes différents → quotient négatif`,`${par(a)} ÷ ${par(b)} = ${m(v)} car ${par(b)} × ${par(q)} = ${m(a)}`]}
+return{t:`Calcule ${t}.`,ans:m(v),v,num:1,st}},
+prio:()=>{const a=R(2,12),b=R(2,9),c=R(2,9),d=R(2,15);
+if(Math.random()<.5){const v=a+b*c-d;return{t:`Calcule A = ${a} + ${b} × ${c} − ${d}.`,ans:m(v),v,num:1,c:[m((a+b)*c-d)],st:[`La multiplication est prioritaire sur l’addition et la soustraction : ${b} × ${c} = ${b*c}`,`A = ${a} + ${b*c} − ${d}`,`On calcule ensuite de gauche à droite : A = ${a+b*c} − ${d} = ${m(v)}`]}}
+const v=(a+b)*c-d;return{t:`Calcule B = (${a} + ${b}) × ${c} − ${d}.`,ans:m(v),v,num:1,c:[m(a+b*c-d)],st:[`On commence par la parenthèse : ${a} + ${b} = ${a+b}`,`B = ${a+b} × ${c} − ${d}, puis la multiplication : ${a+b} × ${c} = ${(a+b)*c}`,`B = ${(a+b)*c} − ${d} = ${m(v)}`]}},
+comp:()=>{const f=()=>{const b=R(2,9);return[R(1,b-1),b]};let L=[];while(L.length<4){const x=f();if(L.every(y=>Math.abs(y[0]/y[1]-x[0]/x[1])>.03))L.push(x)}
+const T=x=>`{${x[0]}|${x[1]}}`,mx=L.reduce((p,x)=>x[0]/x[1]>p[0]/p[1]?x:p),ans=T(mx);
+return{t:'Laquelle de ces fractions est la plus grande ?',only:1,ans,c:L.filter(x=>x!=mx).map(T),st:['On écrit chaque fraction sous forme décimale (arrondie au centième) :',L.map(x=>`${T(x)} ≈ ${(x[0]/x[1]).toFixed(2).replace('.',',')}`).join(' ; '),`La plus grande valeur est ${ans}`]}},
+simp:()=>{let n0,d0;do{d0=R(3,9);n0=R(1,d0-1)}while(gcd(n0,d0)>1);const g=R(2,6),n=n0*g,d=d0*g;
+return{t:`Simplifie la fraction {${n}|${d}} au maximum.`,h:'Écris la fraction sous la forme 2/3',ans:n0+'/'+d0,d:`{${n0}|${d0}}`,c:[`{${n}|${d}}`,`{${n0}|${d0+1}}`,`{${n0+1}|${d0}}`,`{${d0}|${n0}}`],st:[`On cherche un diviseur commun à ${n} et ${d} : ${n} = ${g} × ${n0} et ${d} = ${g} × ${d0}`,`On divise le numérateur et le dénominateur par ${g} : {${n}|${d}} = {${n0}|${d0}}`,`${n0} et ${d0} n’ont plus de diviseur commun autre que 1 : la fraction est irréductible.`]}},
+mulf:()=>{const a=R(1,6),b=R(2,7),c=R(1,6),d=R(2,7),[N,D,g]=sp(a*c,b*d);if(D==1)return G.mulf();
+return{t:`Calcule {${a}|${b}} × {${c}|${d}} (résultat simplifié).`,h:'Écris la fraction sous la forme 5/4',ans:N+'/'+D,d:`{${N}|${D}}`,c:[`{${a+c}|${b+d}}`,`{${a*c}|${b+d}}`,`{${a+c}|${b*d}}`,`{${N+1}|${D}}`,`{${N}|${D+1}}`,`{${N+2}|${D}}`,`{${N}|${D+2}}`],st:[`On multiplie les numérateurs entre eux et les dénominateurs entre eux`,`Numérateur : ${a} × ${c} = ${a*c} ; dénominateur : ${b} × ${d} = ${b*d}`,g>1?`On simplifie par ${g} : {${a*c}|${b*d}} = {${N}|${D}}`:`La fraction {${a*c}|${b*d}} est déjà irréductible.`,`Résultat : {${N}|${D}}`]}},
+divf:()=>{const a=R(1,6),b=R(2,7),c=R(1,6),d=R(2,7),[N,D,g]=sp(a*d,b*c);if(D==1)return G.divf();
+return{t:`Calcule {${a}|${b}} ÷ {${c}|${d}} (résultat simplifié).`,h:'Écris la fraction sous la forme 5/4',ans:N+'/'+D,d:`{${N}|${D}}`,c:[`{${a*c}|${b*d}}`,`{${b*c}|${a*d}}`,`{${a+d}|${b+c}}`,`{${N+1}|${D}}`,`{${N}|${D+1}}`,`{${N+2}|${D}}`,`{${N}|${D+2}}`],st:[`Diviser par une fraction, c’est multiplier par son inverse : l’inverse de {${c}|${d}} est {${d}|${c}}`,`{${a}|${b}} ÷ {${c}|${d}} = {${a}|${b}} × {${d}|${c}}`,`Numérateur : ${a} × ${d} = ${a*d} ; dénominateur : ${b} × ${c} = ${b*c}`,g>1?`On simplifie par ${g} : {${a*d}|${b*c}} = {${N}|${D}}`:`La fraction {${a*d}|${b*c}} est déjà irréductible.`,`Résultat : {${N}|${D}}`]}},
+trigo:()=>{const hat=x=>x+'\u0302',t=R(0,2),NS=[['A','B','C'],['D','E','F'],['M','N','P'],['R','S','T']];
+if(t==0){const n=P(NS),at=P(['P','Q']),fl=Math.random()<.5,vn=at=='P'?n[1]:n[2],hy=n[1]+n[2],rp=n[0]+n[1],rq=n[0]+n[2],opp=at=='P'?rq:rp,adj=at=='P'?rp:rq,sol=at=='P'?[3,2,1]:[2,3,1];
+return{aoh:{names:n,mkat:at,fl,sol},t:`Triangle ${n.join('')} rectangle en ${n[0]}. Pour l’angle marqué en rouge (${hat(vn)}), touche chaque côté pour y placer H (hypoténuse), O (côté opposé) ou A (côté adjacent).`,hint:'L’hypoténuse est en face de l’angle droit. Le côté opposé est en face de l’angle marqué.',ans:`[${hy}] : H ; [${opp}] : O ; [${adj}] : A`,st:[`L’hypoténuse est le côté opposé à l’angle droit : [${hy}]`,`Le côté opposé à l’angle ${hat(vn)} lui fait face : [${opp}]`,`Le côté adjacent touche l’angle ${hat(vn)} sans être l’hypoténuse : [${adj}]`]}}
+if(t==1){const g=P(['B','C']),[o,ad]=g=='B'?['AC','AB']:['AB','AC'],f=P(['sin','cos','tan']),nu={sin:o,cos:ad,tan:o}[f],de={sin:'BC',cos:'BC',tan:ad}[f],L=x=>{const p=x.split('/');return`{${p[0]}|${p[1]}}`},ans=nu+'/'+de;
+return{t:`ABC est rectangle en A. Que vaut ${f}(${hat(g)}) ?`,fig:triSVG(['A','B','C'],{},{at:g=='B'?'P':'Q',t:''},false),h:'Écris la fraction, par exemple AB/BC',ans,d:L(ans),c:sh(['AB/BC','AC/BC','AB/AC','BC/AB','BC/AC','AC/AB'].filter(x=>x!=ans)).map(L),st:[`ABC est rectangle en A : l’hypoténuse est [BC]. Pour l’angle ${hat(g)}, le côté opposé est [${o}] et le côté adjacent est [${ad}].`,`sin = opposé ÷ hypoténuse ; cos = adjacent ÷ hypoténuse ; tan = opposé ÷ adjacent`,`${f}(${hat(g)}) = ${L(ans)}`]}}
+const k=R(3,12),B=hat('B'),V=P([
+{t:`ABC est rectangle en A, ${B} = 30° et BC = ${2*k} cm. On donne sin(30°) = 0,5. Calcule AC (en cm).`,fig:triSVG(['A','B','C'],{rq:'?',pq:`${2*k} cm`},{at:'P',t:'30°'},false),st:[`sin(${B}) = {AC|BC}, donc AC = BC × sin(${B})`,`AC = ${2*k} × 0,5 = ${k} cm`]},
+{t:`ABC est rectangle en A, ${B} = 60° et BC = ${2*k} cm. On donne cos(60°) = 0,5. Calcule AB (en cm).`,fig:triSVG(['A','B','C'],{rp:'?',pq:`${2*k} cm`},{at:'P',t:'60°'},false),st:[`cos(${B}) = {AB|BC}, donc AB = BC × cos(${B})`,`AB = ${2*k} × 0,5 = ${k} cm`]},
+{t:`ABC est rectangle en A, ${B} = 45° et AB = ${k} cm. On donne tan(45°) = 1. Calcule AC (en cm).`,fig:triSVG(['A','B','C'],{rp:`${k} cm`,rq:'?'},{at:'P',t:'45°'},false),st:[`tan(${B}) = {AC|AB}, donc AC = AB × tan(${B})`,`AC = ${k} × 1 = ${k} cm`]}]);
+return{t:V.t,fig:V.fig,ans:String(k),v:k,num:1,st:V.st}},
+vol:()=>{const t=R(0,3);
+if(t==0){const a=R(2,9),v=a**3;return{t:`Un cube a des arêtes de ${a} cm. Calcule son volume (en cm³).`,fig:solidSVG('cube',{a:`${a} cm`}),ans:String(v),v,num:1,st:[`Volume d’un cube : a × a × a`,`V = ${a} × ${a} × ${a} = ${v} cm³`]}}
+if(t==1){const L=R(2,9),l=R(2,9),h=R(2,9),v=L*l*h;return{t:`Un pavé droit mesure ${L} cm de long, ${l} cm de large et ${h} cm de haut. Calcule son volume (en cm³).`,fig:solidSVG('pave',{L:`${L} cm`,l:`${l} cm`,h:`${h} cm`}),ans:String(v),v,num:1,st:[`Volume d’un pavé droit : longueur × largeur × hauteur`,`V = ${L} × ${l} × ${h} = ${v} cm³`]}}
+if(t==2){const c=R(2,9),u=R(1,5),h=3*u,v=c*c*u;return{t:`Une pyramide a pour base un carré de côté ${c} cm et pour hauteur ${h} cm. Calcule son volume (en cm³).`,fig:solidSVG('pyr',{c:`${c} cm`,h:`${h} cm`}),ans:String(v),v,num:1,st:[`Volume d’une pyramide : {1|3} × aire de la base × hauteur`,`Aire de la base : ${c} × ${c} = ${c*c} cm²`,`V = {1|3} × ${c*c} × ${h} = ${v} cm³`]}}
+const r=R(2,6),h=R(2,9),v=r*r*h;return{t:`Un cylindre a pour rayon ${r} cm et pour hauteur ${h} cm. Donne son volume exact (en cm³).`,fig:solidSVG('cyl',{r:`${r} cm`,h:`${h} cm`}),h:'Écris par exemple 45π',ans:v+'π',c:[`${r*h}π`,`${2*r*h}π`,`${4*v}π`,`${r*r+h}π`,`${v+h}π`,`${v+r}π`],st:[`Volume d’un cylindre : π × r² × hauteur`,`V = π × ${r}² × ${h} = π × ${r*r} × ${h}`,`V = ${v}π cm³`]}},
+solid:()=>{const L=[['un cube','6 faces carrées identiques'],['un pavé droit','6 faces rectangulaires de dimensions différentes (longueur, largeur, hauteur)'],['un cylindre','2 disques et une surface courbe'],['un cône','1 disque et une pointe (le sommet)'],['une pyramide','1 base polygonale et des faces triangulaires'],['une sphère','aucune face plane : tous les points sont à la même distance du centre'],['un prisme droit','2 bases identiques et parallèles, et des faces rectangulaires']],[n,d]=P(L);
+return{t:`Quel solide est décrit ainsi : « ${d} » ?`,only:1,ans:n,c:sh(L.filter(x=>x[0]!=n)).map(x=>x[0]),st:[`Description : ${d}.`,`C’est donc ${n}.`]}},
+thales:()=>{const a=R(2,6),k=P([2,3,4]),e=R(2,6);
+return{t:`Dans le triangle ABC, D est sur [AB], E est sur [AC] et (DE) // (BC). AD = ${a} cm, AB = ${a*k} cm et AE = ${e} cm. Calcule AC (en cm).`,fig:thalesSVG(a,k,e),ans:String(e*k),v:e*k,num:1,st:[`(DE) // (BC), D est sur [AB] et E sur [AC] : d’après le théorème de Thalès, {AD|AB} = {AE|AC}`,`{${a}|${a*k}} = {${e}|AC}`,`Produit en croix : AC = ${e} × ${a*k} ÷ ${a} = ${e*k} cm`]}},
+rac:()=>{if(Math.random()<.5){const s=R(2,15);return{t:`Calcule √${s*s}.`,ans:String(s),v:s,num:1,st:[`On cherche le nombre positif dont le carré vaut ${s*s}`,`${s}² = ${s*s}, donc √${s*s} = ${s}`]}}
+let n=R(10,99);while(Number.isInteger(Math.sqrt(n)))n++;const s=Math.floor(Math.sqrt(n));
+return{t:`√${n} est compris entre quels entiers consécutifs ?`,only:1,ans:`entre ${s} et ${s+1}`,c:[`entre ${s-1} et ${s}`,`entre ${s+1} et ${s+2}`,`entre ${s-2} et ${s-1}`],st:[`${s}² = ${s*s} et ${s+1}² = ${(s+1)**2}`,`${s*s} < ${n} < ${(s+1)**2}`,`Donc ${s} < √${n} < ${s+1}`]}},
+moy:()=>{if(Math.random()<.6){let L;do{L=[0,1,2,3,4].map(()=>R(5,18))}while(L.reduce((a,b)=>a+b)%5);const s=L.reduce((a,b)=>a+b);return{t:`Calcule la moyenne de la série : ${L.join(' ; ')}.`,ans:String(s/5),v:s/5,num:1,st:[`Somme des valeurs : ${L.join(' + ')} = ${s}`,`Effectif total : 5`,`Moyenne = ${s} ÷ 5 = ${s/5}`]}}
+let V,E,s,n;do{V=[R(8,16),R(8,16),R(8,16)];E=[R(1,4),R(1,4),R(1,4)];n=E[0]+E[1]+E[2];s=V.reduce((a,v,i)=>a+v*E[i],0)}while(s%n||n<4);const pl=e=>`${e} élève${e>1?'s':''}`;
+return{t:`Notes d’un contrôle : ${V[0]} (${pl(E[0])}), ${V[1]} (${pl(E[1])}), ${V[2]} (${pl(E[2])}). Calcule la moyenne de la classe.`,ans:String(s/n),v:s/n,num:1,st:[`Somme des notes : ${V[0]} × ${E[0]} + ${V[1]} × ${E[1]} + ${V[2]} × ${E[2]} = ${s}`,`Effectif total : ${E[0]} + ${E[1]} + ${E[2]} = ${n}`,`Moyenne = ${s} ÷ ${n} = ${s/n}`]}},
+med:()=>{const odd=Math.random()<.5,n=odd?(R(0,1)?5:7):6;let L,S;do{L=Array.from({length:n},()=>R(1,30));S=[...L].sort((a,b)=>a-b)}while(!odd&&(S[2]+S[3])%2);
+const v=odd?S[(n-1)/2]:(S[2]+S[3])/2,mean=Math.round(L.reduce((a,b)=>a+b)/n);
+return{t:`Quelle est la médiane de la série : ${L.join(' ; ')} ?`,ans:String(v),c:[String(L[Math.floor(n/2)]),String(mean),String(v+1),String(v-1),String(v+2)],st:[`On range les valeurs dans l’ordre croissant : ${S.join(' ; ')}`,odd?`L’effectif (${n}) est impair : la médiane est la valeur centrale, la ${(n+1)/2}ᵉ : ${v}`:`L’effectif (6) est pair : la médiane est la moyenne des 3ᵉ et 4ᵉ valeurs : (${S[2]} + ${S[3]}) ÷ 2 = ${v}`]}},
+eta:()=>{const n=R(5,7),L=Array.from({length:n},()=>R(-8,25)),mx=Math.max(...L),mn=Math.min(...L),v=mx-mn;if(!v)return G.eta();
+return{t:`Quelle est l’étendue de la série : ${L.map(m).join(' ; ')} ?`,ans:String(v),v,num:1,st:[`Plus grande valeur : ${m(mx)}`,`Plus petite valeur : ${m(mn)}`,`Étendue = ${m(mx)} − ${par(mn)} = ${v}`]}},
+freq:()=>{const N=P([20,25,40,50,10]);let k;do{k=R(1,N-1)}while((100*k)%N);const v=100*k/N,dc=String(k/N).replace('.',',');
+return{t:`Dans une classe de ${N} élèves, ${k} ont choisi l’anglais comme première langue. Quelle est la fréquence de ces élèves (en %) ?`,ans:String(v),v,num:1,st:[`Fréquence = effectif ÷ effectif total = ${k} ÷ ${N} = {${k}|${N}}`,`${k} ÷ ${N} = ${dc}`,`${dc} = ${v} %`]}}};
+const C={
+subst:cq('Pour calculer une expression avec une valeur donnée, on ___ la lettre par ce nombre. Si le nombre est négatif, on le met entre ___.',['remplace','parenthèses'],['remplace','parenthèses','supprime','crochets'],['Substituer, c’est remplacer la lettre par sa valeur.','On met un nombre négatif entre parenthèses pour éviter les erreurs de signe : 3 × (−4).']),
+reduire:cq('Pour réduire une expression, on regroupe les termes en ___ ensemble, et les termes ___ ensemble.',['x',['numériques','nombres']],['x','numériques','x²','fractionnaires'],['Les termes de même nature s’additionnent : 3x + 2x = 5x.','Les nombres seuls s’additionnent entre eux : 4 − 7 = −3.']),
+dsim:cq('k(a + b) = k × ___ + k × ___',['a','b'],['a','b','k','x'],['La distributivité simple : on multiplie k par chaque terme de la parenthèse.','k(a + b) = k × a + k × b']),
+ddist:cq('(a + b)(c + d) = a × c + a × ___ + b × ___ + b × ___',['d','c','d'],['d','c','d','a','b'],['Chaque terme de la première parenthèse est multiplié par chaque terme de la seconde.','(a + b)(c + d) = ac + ad + bc + bd']),
+fact:cq('Factoriser, c’est transformer une ___ en un ___.',['somme',['produit']],['somme','produit','quotient','différence'],['Factoriser est l’opération inverse de développer.','ka + kb = k(a + b) : on a transformé une somme en un produit.']),
+frac:cq('Pour additionner deux fractions, on les met au même ___ puis on additionne les ___.',['dénominateur','numérateurs'],['dénominateur','numérateurs','numérateur','dénominateurs'],['Le dénominateur commun permet d’additionner : {1|4} + {2|4} = {3|4}.','Le dénominateur ne change pas, on additionne seulement les numérateurs.']),
+pct:cq('Prendre 50 % d’une quantité, c’est la diviser par ___. Prendre 25 %, c’est la diviser par ___.',['2','4'],['2','4','5','10'],['50 % = {1|2} donc on divise par 2.','25 % = {1|4} donc on divise par 4.']),
+puis:cq('aᵐ × aⁿ = a^(___) et aᵐ ÷ aⁿ = a^(___)',['m+n','m-n'],['m + n','m − n','m × n','m ÷ n'],['Produit de puissances de même base : on additionne les exposants.','Quotient de puissances de même base : on soustrait les exposants.']),
+eq:cq('Pour résoudre une équation, on peut ___ le même nombre des deux côtés, ou les ___ par le même nombre non nul.',[['ajouter','soustraire','enlever','retrancher'],['diviser','multiplier']],['soustraire','diviser','dériver','élever'],['On garde l’égalité en faisant la même opération des deux côtés.','On isole d’abord le terme en x, puis on divise par son coefficient.']),
+fonc:cq('Pour trouver l’___ d’un nombre par f, on remplace x par ce nombre. Pour trouver un ___, on résout une équation.',['image','antécédent'],['image','antécédent','racine','carré'],['L’image se calcule : f(3) en remplaçant x par 3.','Un antécédent de y est un x tel que f(x) = y : il faut résoudre f(x) = y.']),
+pyth:cq('Dans un triangle rectangle, le carré de l’___ est égal à la ___ des carrés des deux autres côtés.',['hypoténuse','somme'],['hypoténuse','somme','différence','médiane'],['L’hypoténuse est le côté opposé à l’angle droit.','Pythagore : BC² = AB² + AC² si ABC est rectangle en A.']),
+rel:cq('Pour soustraire un nombre relatif, on ___ son opposé. Le produit de deux nombres de signes différents est ___.',['ajoute','négatif'],['ajoute','négatif','positif','retire'],['Soustraire, c’est ajouter l’opposé : 5 − (−3) = 5 + 3.','Signes différents : le produit est négatif, par exemple (−4) × 3 = −12.']),
+prio:cq('On commence par calculer les ___, puis on effectue les ___ et les divisions avant les additions et les soustractions.',['parenthèses','multiplications'],['parenthèses','multiplications','additions','différences'],['Les parenthèses sont prioritaires.','Multiplications et divisions passent avant additions et soustractions : 3 + 4 × 2 = 3 + 8 = 11.']),
+comp:cq('Pour comparer deux fractions, on les met au même ___ puis on compare les ___.',['dénominateur','numérateurs'],['dénominateur','numérateurs','numérateur','dénominateurs'],['Avec le même dénominateur, la plus grande fraction est celle qui a le plus grand numérateur.','Exemple : {3|4} = {6|8} est plus grand que {5|8}.']),
+simp:cq('Pour simplifier une fraction, on divise le ___ et le ___ par un même nombre.',[['numérateur','dénominateur'],['numérateur','dénominateur']],['numérateur','dénominateur','produit','quotient'],['La valeur de la fraction ne change pas : {6|8} = {3|4}.','Une fraction est irréductible quand on ne peut plus la simplifier.']),
+mulf:cq('Pour multiplier deux fractions, on multiplie les ___ entre eux et les ___ entre eux.',['numérateurs','dénominateurs'],['numérateurs','dénominateurs','inverses','sommes'],['{2|3} × {4|5} = {8|15}.','On simplifie à la fin si c’est possible.']),
+divf:cq('Diviser par une fraction, c’est multiplier par son ___.',['inverse'],['inverse','opposé','carré','double'],['L’inverse de {2|3} est {3|2}.','{1|2} ÷ {2|3} = {1|2} × {3|2} = {3|4}.']),
+trigo:cq('Dans un triangle rectangle : sin = ___ ÷ hypoténuse, cos = ___ ÷ hypoténuse.',['opposé','adjacent'],['opposé','adjacent','angle','somme'],['Le côté opposé est en face de l’angle ; le côté adjacent le touche (sans être l’hypoténuse).','Et tan = opposé ÷ adjacent.']),
+vol:cq('Le volume d’un pavé droit est longueur × largeur × ___. Celui d’une pyramide est {1|3} × aire de la base × ___.',['hauteur','hauteur'],['hauteur','hauteur','périmètre','diamètre'],['Pavé droit : V = L × l × h.','Pyramide : V = {1|3} × B × h, où B est l’aire de la base.']),
+solid:cq('Un cylindre a ___ bases qui sont des ___.',['2','disques'],['2','disques','carrés','1'],['Un cylindre possède 2 bases identiques : ce sont des disques.','Sa surface latérale est courbe.']),
+thales:cq('Si (DE) // (BC), les rapports {AD|AB}, {AE|AC} et {DE|BC} sont ___. On calcule une longueur avec le ___ en croix.',['égaux','produit'],['égaux','produit','doubles','somme'],['Thalès : les côtés des deux triangles sont proportionnels.','Produit en croix : si {a|b} = {c|d} alors a × d = b × c.']),
+rac:cq('La racine carrée d’un nombre a est le nombre ___ dont le ___ vaut a.',['positif','carré'],['positif','carré','négatif','double'],['√49 = 7 car 7² = 49.','On ne peut prendre la racine carrée que d’un nombre positif.']),
+moy:cq('Pour calculer une moyenne, on ___ toutes les valeurs puis on ___ par l’effectif total.',['additionne','divise'],['additionne','divise','multiplie','soustrait'],['Moyenne = somme des valeurs ÷ effectif total.','Exemple : la moyenne de 10, 12 et 14 est (10 + 12 + 14) ÷ 3 = 12.']),
+med:cq('La médiane partage la série en deux groupes de même ___. Pour la trouver, on commence par ___ les valeurs dans l’ordre croissant.',['effectif',['ranger','ordonner','classer']],['effectif','ranger','somme','moyenne'],['Il y a autant de valeurs avant la médiane qu’après.','Effectif impair : valeur centrale. Effectif pair : moyenne des deux valeurs centrales.']),
+eta:cq('L’étendue d’une série est la différence entre la valeur la ___ et la valeur la ___.',[['plus grande','plus haute','plus élevée','maximale'],['plus petite','plus basse','minimale']],['plus grande','plus petite','moyenne','médiane'],['Étendue = valeur maximale − valeur minimale.','Exemple : pour 3 ; 8 ; 12, l’étendue est 12 − 3 = 9.']),
+freq:cq('La fréquence d’une valeur est l’___ de cette valeur divisé par l’___ total.',['effectif','effectif'],['effectif','effectif','étendue','angle'],['Fréquence = effectif ÷ effectif total (souvent écrite en %).','Exemple : 7 élèves sur 20 : {7|20} = 0,35 = 35 %.'])};
+const sp=(n,d)=>{const g=gcd(n,d);return[n/g,d/g,g]};
+const OFF=['thales'];
+const PB={
+moy:()=>{let a,b,c,mm,x;do{a=R(8,16);b=R(8,16);c=R(8,16);mm=R(10,14);x=4*mm-a-b-c}while(x<5||x>20);return{t:`Léa a eu ${a}, ${b} et ${c} à trois contrôles. Quelle note doit-elle obtenir au 4ᵉ contrôle pour avoir exactement ${mm} de moyenne ?`,ans:String(x),st:[`Pour 4 contrôles et ${mm} de moyenne, la somme des notes doit être 4 × ${mm} = ${4*mm}`,`Somme des 3 premières notes : ${a} + ${b} + ${c} = ${a+b+c}`,`Note à obtenir : ${4*mm} − ${a+b+c} = ${x}`]}},
+med:()=>{let L,S;do{L=Array.from({length:6},()=>R(10,18));S=[...L].sort((a,b)=>a-b)}while((S[2]+S[3])%2);const v=(S[2]+S[3])/2;return{t:`Voici l’âge de 6 joueurs d’une équipe : ${L.join(' ; ')}. Quelle est la médiane de cette série (en années) ?`,ans:String(v),st:[`On range dans l’ordre croissant : ${S.join(' ; ')}`,`Il y a 6 joueurs : la médiane est la moyenne des 3ᵉ et 4ᵉ valeurs`,`(${S[2]} + ${S[3]}) ÷ 2 = ${v} ans`]}},
+eta:()=>{const L=Array.from({length:7},()=>R(-6,22)),mx=Math.max(...L),mn=Math.min(...L);if(mx==mn)return PB.eta();return{t:`Les températures de midi (en °C) relevées pendant 7 jours sont : ${L.map(m).join(' ; ')}. Quel est l’écart entre la température la plus haute et la plus basse (en °C) ?`,ans:String(mx-mn),st:[`Plus haute : ${m(mx)} °C ; plus basse : ${m(mn)} °C`,`Écart (étendue) = ${m(mx)} − ${par(mn)}`,`= ${mx-mn} °C`]}},
+freq:()=>{const N=P([200,250,400,500,100]);let k;do{k=R(1,N-1)}while((100*k)%N);const v=100*k/N;return{t:`Un collège compte ${N} élèves, dont ${k} sont demi-pensionnaires. Quel pourcentage des élèves cela représente-t-il ?`,ans:String(v),st:[`Fréquence = {${k}|${N}}`,`${k} ÷ ${N} = ${String(k/N).replace('.',',')}`,`Soit ${v} % des élèves`]}},
+subst:()=>{const x=R(2,9),k=R(2,8);return{t:`Un rectangle a pour largeur x cm et pour longueur x + ${k} cm. Son périmètre est P = 4x + ${2*k}. Calcule P (en cm) pour x = ${x}.`,ans:String(4*x+2*k),st:[`On remplace x par ${x} dans P = 4x + ${2*k}`,`P = 4 × ${x} + ${2*k} = ${4*x} + ${2*k}`,`P = ${4*x+2*k} cm`]}},
+reduire:()=>{const a=R(1,5),c=R(1,5),e=R(1,5),b=R(1,6),d=R(1,6),f=R(1,6),x=R(2,6),A=a+c+e,B=b+d+f;return{t:`Un triangle a pour côtés ${a}x + ${b}, ${c}x + ${d} et ${e}x + ${f} (en cm). Réduis son périmètre puis calcule-le (en cm) pour x = ${x}.`,ans:String(A*x+B),st:[`Périmètre = (${a}x + ${b}) + (${c}x + ${d}) + (${e}x + ${f})`,`On regroupe : (${a} + ${c} + ${e})x + (${b} + ${d} + ${f}) = ${A}x + ${B}`,`Pour x = ${x} : ${A} × ${x} + ${B} = ${A*x} + ${B} = ${A*x+B} cm`]}},
+dsim:()=>{const w=R(2,9),k=R(1,6),x=R(2,8);return{t:`Un jardin rectangulaire a pour largeur ${w} m et pour longueur (x + ${k}) m. Quelle est son aire (en m²) pour x = ${x} ?`,ans:String(w*(x+k)),st:[`Aire = largeur × longueur = ${w}(x + ${k})`,`On développe : ${w}x + ${w*k}`,`Pour x = ${x} : ${w} × ${x} + ${w*k} = ${w*x} + ${w*k} = ${w*(x+k)} m²`]}},
+rel:()=>{const t0=nz(-8,8),u=R(2,9),d=R(2,9),v=t0+u-d;return{t:`Il fait ${m(t0)} °C à 6 h. La température monte de ${u} °C, puis elle baisse de ${d} °C. Quelle est la température finale (en °C) ?`,ans:m(v),st:[`On ajoute la hausse : ${m(t0)} + ${u} = ${m(t0+u)}`,`On enlève la baisse : ${m(t0+u)} − ${d} = ${m(v)}`,`Température finale : ${m(v)} °C`]}},
+prio:()=>{const a=R(2,6),b=R(2,5),c=R(2,6),d=R(2,5),tot=a*b+c*d,e=Math.ceil((tot+1)/10)*10;return{t:`Léa achète ${a} cahiers à ${b} € l’un et ${c} stylos à ${d} € l’un. Elle paie avec ${e} €. Combien lui rend-on (en €) ?`,ans:String(e-tot),st:[`Dépense : ${a} × ${b} + ${c} × ${d} (les multiplications d’abord)`,`${a*b} + ${c*d} = ${tot} €`,`Monnaie rendue : ${e} − ${tot} = ${e-tot} €`]}},
+pct:()=>{const N=20*R(2,12),p=P([10,20,25,50]),r=p*N/100;return{t:`Un article coûte ${N} €. Il est soldé à −${p} %. Quel est son nouveau prix (en €) ?`,ans:String(N-r),st:[`Réduction : ${p} % de ${N} = {${p}|100} × ${N} = ${r} €`,`Nouveau prix : ${N} − ${r} = ${N-r} €`]}},
+comp:()=>{let a,b,c,d;do{b=R(2,9);a=R(1,b-1);d=R(2,9);c=R(1,d-1)}while(Math.abs(a/b-c/d)<.03);const L=a/b>c/d,ans=L?'Léa':'Tom';return{t:`Léa a mangé {${a}|${b}} d’une tarte et Tom en a mangé {${c}|${d}} d’une tarte identique. Qui en a mangé le plus ?`,only:1,ans,c:[L?'Tom':'Léa','Autant','Impossible à dire'],st:[`On compare en écrivant les fractions sous forme décimale (arrondie au centième)`,`{${a}|${b}} ≈ ${(a/b).toFixed(2).replace('.',',')} et {${c}|${d}} ≈ ${(c/d).toFixed(2).replace('.',',')}`,`${ans} en a mangé le plus.`]}},
+simp:()=>{let n0,d0;do{d0=R(3,9);n0=R(1,d0-1)}while(gcd(n0,d0)>1);const g=R(2,5),n=n0*g,d=d0*g;return{t:`Dans une classe de ${d} élèves, ${n} sont allés à la piscine. Quelle fraction de la classe cela représente-t-il ? (fraction simplifiée)`,h:'Écris la fraction, par exemple 2/3',ans:n0+'/'+d0,d:`{${n0}|${d0}}`,st:[`La fraction est {${n}|${d}}`,`On simplifie par ${g} : {${n}|${d}} = {${n0}|${d0}}`,`Réponse : {${n0}|${d0}}`]}},
+frac:()=>{const b=P([2,3,4,5]),mm=P([2,3]),d=b*mm,a=R(1,b-1),c=R(1,d-1),n=a*mm+c;if(n>=d)return PB.frac();const[N,D,g]=sp(n,d);if(D==1)return PB.frac();return{t:`Léa a bu {${a}|${b}} d’une bouteille le matin et {${c}|${d}} l’après-midi. Quelle fraction de la bouteille a-t-elle bue en tout ? (fraction simplifiée)`,h:'Écris la fraction, par exemple 3/4',ans:N+'/'+D,d:`{${N}|${D}}`,st:[`On additionne : {${a}|${b}} + {${c}|${d}}`,`Même dénominateur ${d} : {${a*mm}|${d}} + {${c}|${d}} = {${n}|${d}}`,g>1?`On simplifie par ${g} : {${N}|${D}}`:`La fraction est irréductible : {${N}|${D}}`]}},
+mulf:()=>{const a=R(1,4),b=R(2,6),c=R(1,4),d=R(2,6),[N,D,g]=sp(a*c,b*d);if(D==1)return PB.mulf();return{t:`Une recette demande {${a}|${b}} L de lait. Léa prépare seulement {${c}|${d}} de la recette. Quelle quantité de lait utilise-t-elle (en L, fraction simplifiée) ?`,h:'Écris la fraction, par exemple 3/8',ans:N+'/'+D,d:`{${N}|${D}}`,st:[`Prendre {${c}|${d}} de {${a}|${b}}, c’est multiplier : {${a}|${b}} × {${c}|${d}}`,g>1?`{${a*c}|${b*d}} = {${N}|${D}}`:`{${a*c}|${b*d}} est déjà irréductible`,`Léa utilise {${N}|${D}} L de lait.`]}},
+divf:()=>{const dd=R(5,12),mm=R(2,5);return{t:`Il reste {${2*mm}|${dd}} d’un gâteau. Chaque part représente {2|${dd}} du gâteau. Combien de parts peut-on servir ?`,ans:String(mm),st:[`Nombre de parts = {${2*mm}|${dd}} ÷ {2|${dd}}`,`Diviser par une fraction, c’est multiplier par son inverse : {${2*mm}|${dd}} × {${dd}|2}`,`= {${2*mm*dd}|${2*dd}} = ${mm} parts`]}},
+solid:()=>P([{t:`Combien de faces possède une pyramide dont la base est un carré ?`,ans:'5',st:[`La base carrée donne 1 face`,`Les côtés sont des triangles : 4 faces`,`Total : 1 + 4 = 5 faces`]},{t:`Combien d’arêtes possède un cube ?`,ans:'12',st:[`Un cube a 6 faces carrées de 4 côtés chacune`,`Chaque arête est partagée par 2 faces : 6 × 4 ÷ 2 = 12`,`Un cube a 12 arêtes`]},{t:`Combien de sommets possède un pavé droit ?`,ans:'8',st:[`Un pavé droit a 2 faces de base rectangulaires, chacune avec 4 sommets`,`4 + 4 = 8`,`Un pavé droit a 8 sommets`]},{t:`Combien de faces possède un prisme droit dont la base est un triangle ?`,ans:'5',st:[`Il a 2 bases triangulaires`,`Et 3 faces rectangulaires sur les côtés`,`2 + 3 = 5 faces`]}]),
+ddist:()=>{const a=R(2,5),b=R(2,6),x=R(2,8),v=(x+a)*(x+b);return{t:`Un rectangle a pour longueur x + ${a} et pour largeur x + ${b} (en cm). Quelle est son aire (en cm²) pour x = ${x} ?`,ans:String(v),st:[`Aire = longueur × largeur = (x + ${a})(x + ${b})`,`On développe : x² + ${a+b}x + ${a*b}`,`Pour x = ${x} : ${x}² + ${a+b} × ${x} + ${a*b} = ${x*x} + ${(a+b)*x} + ${a*b} = ${v} cm²`,`Vérification : (${x} + ${a}) × (${x} + ${b}) = ${x+a} × ${x+b} = ${v} ✓`]}},
+fact:()=>{const k=R(2,9),mm=R(2,9),x=R(2,9),v=k*(x+mm);return{t:`On pose E = ${k}x + ${k*mm}. Factorise E, puis calcule E pour x = ${x}.`,ans:String(v),st:[`${k}x + ${k*mm} = ${k} × x + ${k} × ${mm}`,`E = ${k}(x + ${mm})`,`Pour x = ${x} : E = ${k} × (${x} + ${mm}) = ${k} × ${x+mm} = ${v}`]}},
+puis:()=>{const a=P([3,5,10]),n=R(3,6),v=a*2**n;return{t:`Une population de bactéries double chaque heure. Au départ, il y en a ${a}. Combien y en a-t-il au bout de ${n} heures ?`,ans:String(v),st:[`Chaque heure, on multiplie par 2 : après ${n} heures, on a multiplié par 2${sup(n)}`,`2${sup(n)} = ${2**n}`,`${a} × ${2**n} = ${v} bactéries`]}},
+rac:()=>{const s=R(3,12);return{t:`Un carré a pour aire ${s*s} cm². Quel est son périmètre (en cm) ?`,ans:String(4*s),st:[`Aire du carré = côté × côté, donc côté = √${s*s}`,`√${s*s} = ${s} cm`,`Périmètre = 4 × ${s} = ${4*s} cm`]}},
+eq:()=>{const a=R(10,40),b=R(5,15),t=R(3,9),T=a+b*t;return{t:`Un abonnement coûte ${a} € de frais d’inscription, puis ${b} € par mois. Au bout de combien de mois a-t-on payé ${T} € en tout ?`,ans:String(t),st:[`On note x le nombre de mois : ${a} + ${b}x = ${T}`,`${b}x = ${T} − ${a} = ${T-a}`,`x = ${T-a} ÷ ${b} = ${t} mois`]}},
+fonc:()=>{const a=R(2,8),b=R(2,6),x=R(3,9),y=a+b*x;
+if(Math.random()<.5)return{t:`Un loueur de vélos fait payer f(x) = ${b}x + ${a} euros pour x heures de location. Combien paie-t-on pour ${x} heures ?`,ans:String(y),st:[`Le prix pour ${x} heures est l’image de ${x} par f`,`f(${x}) = ${b} × ${x} + ${a} = ${b*x} + ${a}`,`f(${x}) = ${y} €`]};
+return{t:`Un loueur de vélos fait payer f(x) = ${b}x + ${a} euros pour x heures de location. Léa a payé ${y} €. Pendant combien d’heures a-t-elle loué le vélo ?`,ans:String(x),st:[`On cherche l’antécédent de ${y} : ${b}x + ${a} = ${y}`,`${b}x = ${y} − ${a} = ${y-a}`,`x = ${y-a} ÷ ${b} = ${x} heures`]}},
+pyth:()=>{const[p,q,h]=P([[3,4,5],[5,12,13],[6,8,10],[9,12,15]]);return{t:`Une échelle de ${h} m est posée contre un mur vertical. Son pied est à ${p} m du mur. À quelle hauteur (en m) touche-t-elle le mur ?`,ans:String(q),st:[`Le mur est vertical et le sol horizontal : le triangle est rectangle, et l’échelle est l’hypoténuse`,`Pythagore : ${h}² = ${p}² + hauteur², donc hauteur² = ${h*h} − ${p*p} = ${q*q}`,`hauteur = √${q*q} = ${q} m`]}},
+trigo:()=>{const k=R(2,8);return{t:`Une rampe de ${2*k} m de long fait un angle de 30° avec le sol. On donne sin(30°) = 0,5. À quelle hauteur (en m) se trouve son sommet ?`,ans:String(k),st:[`Dans le triangle rectangle, la rampe est l’hypoténuse et la hauteur est le côté opposé à l’angle de 30°`,`sin(30°) = hauteur ÷ ${2*k}, donc hauteur = ${2*k} × sin(30°)`,`hauteur = ${2*k} × 0,5 = ${k} m`]}},
+vol:()=>{const a=R(3,8),b=R(2,5),c=R(2,5);return{t:`Un aquarium a la forme d’un pavé droit de ${10*a} cm de long, ${10*b} cm de large et ${10*c} cm de haut. Quelle est sa contenance en litres ? (1 L = 1 000 cm³)`,ans:String(a*b*c),st:[`Volume = ${10*a} × ${10*b} × ${10*c} = ${1000*a*b*c} cm³`,`1 L = 1 000 cm³, donc on divise par 1 000`,`${1000*a*b*c} ÷ 1 000 = ${a*b*c} L`]}},
+thales:()=>{const h=R(1,2),s=R(1,3),k=R(4,9);return{t:`À la même heure, un bâton de ${h} m projette une ombre de ${s} m. Un arbre projette une ombre de ${k*s} m. Quelle est la hauteur de l’arbre (en m) ?`,ans:String(k*h),st:[`Les rayons du soleil sont parallèles : d’après Thalès, les hauteurs et les ombres sont proportionnelles`,`{${h}|hauteur} = {${s}|${k*s}}`,`hauteur = ${h} × ${k*s} ÷ ${s} = ${k*h} m`]}}};
+const bk=L=>()=>{const it=P(L.filter(x=>!(x[6]&&OFF.includes(x[6]))));return{t:it[0],only:1,ans:it[1],c:it.slice(2,5),hint:'Rappelle-toi la règle vue en cours, puis élimine les réponses qui ne conviennent pas.',st:[`Bonne réponse : ${it[1]}`,it[5]]}};
+const dcm=x=>String(x).replace('.',',');
+const I_GEO=[
+['Pour appliquer le théorème de Pythagore, il faut d’abord avoir…','un triangle rectangle','deux droites parallèles','un triangle isocèle','un angle de 45°','Pythagore ne s’applique que dans un triangle rectangle : on repère l’angle droit et l’hypoténuse.'],
+['Pour utiliser le sinus, le cosinus ou la tangente, il faut d’abord avoir…','un triangle rectangle','un triangle équilatéral','un cercle','deux angles égaux','La trigonométrie du collège se fait dans un triangle rectangle : côté opposé, côté adjacent et hypoténuse.'],
+['Pour appliquer le théorème de Thalès, il faut d’abord avoir…','des droites parallèles','un triangle rectangle','un angle droit','un cercle','Thalès demande deux droites parallèles qui coupent deux droites sécantes.','thales'],
+['Pour calculer le volume d’un prisme ou d’un cylindre, on a d’abord besoin de…','l’aire de la base','du périmètre de la base','de la diagonale','de l’aire latérale','Volume = aire de la base × hauteur : on commence donc par l’aire de la base.'],
+['Dans un triangle rectangle, l’hypoténuse est…','le côté opposé à l’angle droit','le plus petit côté','un côté de l’angle droit','la hauteur du triangle','L’hypoténuse est toujours en face de l’angle droit : c’est le plus long côté.'],
+['Pour calculer l’aire d’un triangle, il faut connaître…','une base et la hauteur associée','deux côtés seulement','le périmètre','un angle','Aire = base × hauteur ÷ 2 : la hauteur doit être perpendiculaire à la base choisie.'],
+['Pour calculer l’aire d’un disque, il faut connaître…','le rayon (ou le diamètre)','la hauteur','le nombre de côtés','la diagonale','Aire = π × r² : il faut le rayon (le diamètre divisé par 2).'],
+['Pour calculer un angle avec la trigonométrie, on utilise…','la calculatrice (touche cos⁻¹, sin⁻¹ ou tan⁻¹)','le théorème de Pythagore','un produit en croix','le périmètre','On écrit d’abord le rapport (cos, sin ou tan), puis la calculatrice donne l’angle.']];
+const I_NUM=[
+['Avant d’additionner deux fractions, il faut…','les mettre au même dénominateur','les mettre au même numérateur','les multiplier','les simplifier au maximum','On additionne seulement des fractions de même dénominateur : {1|4} + {2|4} = {3|4}.'],
+['Pour diviser par une fraction, on…','multiplie par son inverse','multiplie par son opposé','divise les numérateurs','additionne les dénominateurs','Diviser par {2|3}, c’est multiplier par {3|2}.'],
+['Pour comparer deux fractions, il faut…','les réduire au même dénominateur','comparer seulement les numérateurs','comparer seulement les dénominateurs','les additionner','Au même dénominateur, la plus grande fraction est celle qui a le plus grand numérateur.'],
+['Dans un calcul sans parenthèses, on calcule d’abord…','les multiplications et les divisions','les additions','les soustractions','ce qui est le plus à gauche','Les multiplications et divisions sont prioritaires : 3 + 4 × 2 = 3 + 8 = 11.'],
+['Pour soustraire un nombre relatif, on…','ajoute son opposé','ajoute son inverse','change tous les signes du calcul','soustrait les distances à zéro','Soustraire, c’est ajouter l’opposé : 5 − (−3) = 5 + 3 = 8.'],
+['Pour développer k(a + b), on…','multiplie k par a puis par b','multiplie k par a seulement','ajoute k à a et à b','multiplie a par b','k(a + b) = k × a + k × b : la distributivité s’applique à chaque terme.'],
+['Pour factoriser ka + kb, il faut repérer…','le facteur commun','le terme le plus grand','la somme a + b','la différence a − b','On met en facteur ce qui est commun : ka + kb = k(a + b).'],
+['Pour calculer p % d’une quantité, on…','multiplie la quantité par {p|100}','divise la quantité par p','ajoute p à la quantité','multiplie p par 100','p % de N = {p|100} × N : par exemple 20 % de 50 = 0,2 × 50 = 10.'],
+['Pour simplifier une fraction, on divise le numérateur et le dénominateur par…','le même nombre non nul','des nombres différents','le dénominateur','le numérateur','La valeur ne change pas si on divise en haut et en bas par le même nombre : {6|8} = {3|4}.'],
+['Pour calculer une vitesse moyenne, il faut connaître…','la distance et la durée','la masse et le volume','l’aire et la hauteur','le prix et la quantité','Vitesse = distance ÷ durée.']];
+const I_FN=[
+['Pour calculer l’image d’un nombre par une fonction, il faut…','une valeur pour x','une valeur pour f(x)','la représentation graphique seulement','deux points','L’image de a est f(a) : on remplace x par a.'],
+['Pour trouver un antécédent, on…','résout l’équation f(x) = la valeur donnée','remplace x par la valeur donnée','additionne les images','calcule f(0)','Un antécédent de y est un x tel que f(x) = y.'],
+['Pour résoudre ax + b = c, on commence par…','isoler le terme en x (enlever b des deux côtés)','diviser par c','ajouter a des deux côtés','remplacer x par 0','On isole d’abord ax, puis on divise par a.'],
+['Pour calculer la médiane, on commence par…','ranger les valeurs dans l’ordre croissant','additionner les valeurs','calculer l’étendue','chercher la plus grande valeur','La médiane se lit dans la série ordonnée.'],
+['Pour calculer une moyenne, il faut connaître…','la somme des valeurs et l’effectif total','la valeur centrale','l’étendue et la médiane','la plus grande valeur','Moyenne = somme des valeurs ÷ effectif total.'],
+['Pour calculer une probabilité (cas équiprobables), on divise…','le nombre de cas favorables par le nombre de cas possibles','le nombre de cas possibles par le nombre de cas favorables','la somme des cas par 2','le nombre d’essais par 10','P = cas favorables ÷ cas possibles : par exemple {3|10} pour 3 boules rouges sur 10.'],
+['Une probabilité est toujours…','comprise entre 0 et 1','supérieure à 1','négative','égale à 100','0 correspond à un événement impossible et 1 à un événement certain.'],
+['La probabilité de l’événement contraire de A est…','1 − p(A)','p(A) − 1','1 + p(A)','1 ÷ p(A)','Un événement et son contraire ont des probabilités dont la somme vaut 1.'],
+['Pour calculer une fréquence, on divise…','l’effectif de la valeur par l’effectif total','l’effectif total par l’effectif de la valeur','l’étendue par l’effectif','la somme par la médiane','Fréquence = effectif ÷ effectif total (souvent écrite en %).'],
+['Pour trouver l’étendue d’une série, on calcule…','valeur maximale − valeur minimale','valeur maximale + valeur minimale','moyenne − médiane','valeur maximale ÷ valeur minimale','L’étendue mesure l’écart entre la plus grande et la plus petite valeur.']];
+const I_AIRE=[
+['Périmètre d’un rectangle de longueur L et de largeur l','2 × (L + l)','L × l','L + l','2 × L × l','On additionne les 4 côtés : L + l + L + l = 2 × (L + l).'],
+['Aire d’un rectangle de longueur L et de largeur l','L × l','2 × (L + l)','L + l','L ÷ l','Aire = longueur × largeur (en unités carrées).'],
+['Aire d’un triangle','base × hauteur ÷ 2','base × hauteur','base + hauteur','base × hauteur × 2','Un triangle est la moitié d’un parallélogramme : base × hauteur ÷ 2.'],
+['Aire d’un carré de côté c','c × c','4 × c','2 × c','c + c','Aire = côté × côté.'],
+['Périmètre d’un carré de côté c','4 × c','c × c','2 × c','c + 4','Un carré a 4 côtés égaux.'],
+['Aire d’un disque de rayon r','π × r × r','2 × π × r','π × r','π × d','Aire = π × r² (rayon au carré).'],
+['Périmètre d’un cercle de rayon r','2 × π × r','π × r × r','π × r','2 × π × r × r','Périmètre = 2 × π × r = π × diamètre.'],
+['Aire d’un parallélogramme','base × hauteur','base × hauteur ÷ 2','base + hauteur','2 × (base + hauteur)','Aire = base × hauteur (la hauteur est perpendiculaire à la base).'],
+['Aire d’un trapèze de bases B et b et de hauteur h','(B + b) × h ÷ 2','(B + b) × h','B × b × h ÷ 2','(B − b) × h ÷ 2','Aire = (grande base + petite base) × hauteur ÷ 2.']];
+const I_VOL=[
+['Volume d’un cube d’arête a','a × a × a','3 × a','a × a','6 × a × a','Volume = arête × arête × arête.'],
+['Volume d’un pavé droit','L × l × h','2 × (L + l + h)','L × l','L + l + h','Volume = longueur × largeur × hauteur.'],
+['Volume d’un prisme droit ou d’un cylindre','aire de la base × hauteur','périmètre de la base × hauteur','aire de la base ÷ hauteur','aire de la base + hauteur','On empile des bases identiques sur la hauteur.'],
+['Volume d’un cylindre de rayon r et de hauteur h','π × r × r × h','2 × π × r × h','π × r × h','π × r × r','Aire de la base (π × r²) × hauteur.'],
+['Volume d’une pyramide ou d’un cône','{1|3} × aire de la base × hauteur','{1|2} × aire de la base × hauteur','aire de la base × hauteur','3 × aire de la base × hauteur','Le volume est le tiers de celui du prisme de même base et de même hauteur.'],
+['1 L est égal à…','1 000 cm³','100 cm³','10 cm³','10 000 cm³','1 L = 1 dm³ = 1 000 cm³.'],
+['1 m³ est égal à…','1 000 L','100 L','10 L','10 000 L','1 m³ = 1 000 dm³ = 1 000 L.'],
+['1 cm³ est égal à…','1 mL','10 mL','0,1 mL','100 mL','1 cm³ = 1 mL.']];
+const I_TRIG=[
+['Dans ABC rectangle en A, l’égalité de Pythagore s’écrit…','BC² = AB² + AC²','BC = AB + AC','AB² = BC² + AC²','BC² = AB² − AC²','L’hypoténuse [BC] est en face de l’angle droit : son carré est la somme des carrés des deux autres côtés.'],
+['sin(angle) est égal à…','côté opposé ÷ hypoténuse','côté adjacent ÷ hypoténuse','côté opposé ÷ côté adjacent','hypoténuse ÷ côté opposé','sin = opposé ÷ hypoténuse.'],
+['cos(angle) est égal à…','côté adjacent ÷ hypoténuse','côté opposé ÷ hypoténuse','côté opposé ÷ côté adjacent','hypoténuse ÷ côté adjacent','cos = adjacent ÷ hypoténuse.'],
+['tan(angle) est égal à…','côté opposé ÷ côté adjacent','côté adjacent ÷ côté opposé','côté opposé ÷ hypoténuse','côté adjacent ÷ hypoténuse','tan = opposé ÷ adjacent.'],
+['Pour calculer AC connaissant BC (hypoténuse) et AB, on écrit…','AC² = BC² − AB²','AC² = BC² + AB²','AC = BC − AB','AC² = AB² − BC²','On isole AC² : BC² = AB² + AC² donc AC² = BC² − AB².'],
+['Si (DE) // (BC), le théorème de Thalès donne…','{AD|AB} = {AE|AC} = {DE|BC}','{AD|AB} = {AC|AE}','{AD|DB} = {AE|AB}','{AD|AB} = {BC|DE}','Les longueurs des côtés des deux triangles sont proportionnelles.','thales']];
+const I_GC=[
+['Vitesse moyenne =','distance ÷ durée','durée ÷ distance','distance × durée','distance + durée','v = d ÷ t : par exemple 120 km en 2 h donnent 60 km/h.'],
+['Distance parcourue =','vitesse × durée','vitesse ÷ durée','vitesse + durée','durée ÷ vitesse','d = v × t : à 60 km/h pendant 2 h, on parcourt 120 km.'],
+['Durée du trajet =','distance ÷ vitesse','distance × vitesse','vitesse ÷ distance','distance − vitesse','t = d ÷ v : 120 km à 60 km/h donnent 2 h.'],
+['Débit (en L/min) =','volume ÷ durée','volume × durée','durée ÷ volume','volume + durée','Débit = volume ÷ durée : 30 L en 2 min donnent 15 L/min.'],
+['1 heure est égale à…','60 minutes','100 minutes','30 minutes','24 minutes','1 h = 60 min et 1 min = 60 s.'],
+['1 heure est égale à…','3 600 secondes','360 secondes','6 000 secondes','600 secondes','1 h = 60 min = 60 × 60 s = 3 600 s.']];
+const S_GEO=[
+['Tom veut calculer la diagonale d’un rectangle de 6 cm sur 8 cm. Quelle propriété peut-il utiliser ?','Le théorème de Pythagore, car la diagonale forme un triangle rectangle','La formule de l’aire d’un rectangle','Le calcul d’un volume','Une règle de proportionnalité','La diagonale partage le rectangle en deux triangles rectangles : Pythagore s’applique.'],
+['Léa veut calculer le volume d’un cylindre. Quelle est la première étape ?','Calculer l’aire de la base (un disque)','Mesurer la diagonale','Calculer le périmètre du disque','Multiplier la hauteur par 2','Volume = aire de la base × hauteur : on commence par π × r².'],
+['Pour calculer l’angle B\u0302 d’un triangle ABC avec la trigonométrie, que doit-on d’abord vérifier ?','Que le triangle est rectangle','Que le triangle est isocèle','Que les trois côtés sont égaux','Que BC est parallèle à AB','Le sinus, le cosinus et la tangente ne s’utilisent que dans un triangle rectangle.'],
+['Dans un triangle ABC, D est sur [AB] et E sur [AC]. Que doit-on vérifier avant d’utiliser Thalès ?','Que (DE) est parallèle à (BC)','Que le triangle est rectangle','Que AD = AE','Que D et E sont les milieux','Thalès s’utilise quand deux droites sont parallèles.','thales']];
+const S_NUM=[
+['Pour calculer {3|4} + {1|6}, quelle est la première étape ?','Trouver un dénominateur commun (12)','Additionner 3 + 1 et 4 + 6','Multiplier {3|4} par {1|6}','Simplifier {3|4}','On met d’abord les fractions au même dénominateur : {9|12} + {2|12}.'],
+['Pour calculer 5 + 3 × 4, que doit-on calculer en premier ?','3 × 4','5 + 3','5 × 3','4 + 5','La multiplication est prioritaire : 5 + 12 = 17.'],
+['Pour calculer −7 − (−3), quelle étape est correcte ?','Transformer en −7 + 3','Transformer en −7 − 3','Transformer en 7 + 3','Calculer 7 × 3','Soustraire un relatif, c’est ajouter son opposé : −7 + 3 = −4.'],
+['Pour calculer 20 % de 150 €, quelle méthode est correcte ?','Calculer 0,2 × 150','Calculer 150 ÷ 20','Calculer 150 + 20','Calculer 20 × 100 ÷ 150','20 % = 0,2 donc 0,2 × 150 = 30 €.']];
+const S_FN=[
+['On veut l’image de 4 par f(x) = 3x − 2. Que fait-on ?','On remplace x par 4 : 3 × 4 − 2','On résout 3x − 2 = 4','On calcule 3 + 4 − 2','On remplace f(x) par 4','L’image de 4 est f(4) : on remplace x par 4, soit 12 − 2 = 10.'],
+['On veut l’antécédent de 10 par f(x) = 2x + 4. Que fait-on ?','On résout 2x + 4 = 10','On calcule 2 × 10 + 4','On calcule 2 × 4 + 10','On remplace x par 4','On cherche x tel que f(x) = 10 : 2x = 6 donc x = 3.'],
+['Pour calculer la médiane de 7 ; 3 ; 9 ; 5 ; 11, que fait-on d’abord ?','On range : 3 ; 5 ; 7 ; 9 ; 11','On additionne les valeurs','On calcule 11 − 3','On divise par 5','Série ordonnée : 3 ; 5 ; 7 ; 9 ; 11. La médiane est la valeur centrale, 7.'],
+['Un sac contient 3 boules rouges et 7 bleues. Pour la probabilité de tirer une rouge, que calcule-t-on ?','3 ÷ 10','3 ÷ 7','7 ÷ 10','3 × 10','Cas favorables : 3 ; cas possibles : 3 + 7 = 10. Donc P = {3|10}.']];
+const S_TRIG=[
+['Dans le triangle DEF rectangle en E, quelle égalité de Pythagore est correcte ?','DF² = DE² + EF²','DE² = DF² + EF²','DF = DE + EF','EF² = DE² + DF²','L’hypoténuse est [DF], en face de l’angle droit E.'],
+['MNP est rectangle en N. Quelle est l’expression de sin(P\u0302) ?','MN ÷ MP','NP ÷ MP','MN ÷ NP','MP ÷ MN','L’hypoténuse est [MP]. Le côté opposé à P\u0302 est [MN] : sin = opposé ÷ hypoténuse.']];
+G.p_geo=bk(I_GEO);G.p_num=bk(I_NUM);G.p_fn=bk(I_FN);G.f_aire=bk(I_AIRE);G.f_vol=bk(I_VOL);G.f_trig=bk(I_TRIG);G.f_gc=bk(I_GC);
+PB.p_geo=bk(S_GEO);PB.p_num=bk(S_NUM);PB.p_fn=bk(S_FN);PB.f_trig=bk(S_TRIG);
+G.gc=()=>{const t=P([0,1,2,3,4]);
+if(t==0){const v=R(4,12)*10,h=R(2,5),d=v*h;return{t:`Une voiture parcourt ${d} km en ${h} h à vitesse constante. Quelle est sa vitesse moyenne (en km/h) ?`,ans:String(v),v,num:1,st:[`Vitesse = distance ÷ durée`,`v = ${d} ÷ ${h}`,`v = ${v} km/h`]}}
+if(t==1){const v=R(10,30),h=R(2,5),d=v*h;return{t:`Un cycliste roule à ${v} km/h pendant ${h} h. Quelle distance parcourt-il (en km) ?`,ans:String(d),v:d,num:1,st:[`Distance = vitesse × durée`,`d = ${v} × ${h}`,`d = ${d} km`]}}
+if(t==2){const v=R(4,12)*10,h=R(2,6),d=v*h;return{t:`Un train roule à ${v} km/h. Combien d’heures lui faut-il pour parcourir ${d} km ?`,ans:String(h),v:h,num:1,st:[`Durée = distance ÷ vitesse`,`t = ${d} ÷ ${v}`,`t = ${h} h`]}}
+if(t==3){const q=R(3,15),mn=R(5,12),V=q*mn;return{t:`Un robinet a un débit de ${q} L/min. Combien de litres coulent en ${mn} minutes ?`,ans:String(V),v:V,num:1,st:[`Volume = débit × durée`,`V = ${q} × ${mn}`,`V = ${V} L`]}}
+const v=2*R(2,6),d=v*5/2;return{t:`Un randonneur marche à ${v} km/h pendant 2 h 30 min. Quelle distance parcourt-il (en km) ?`,ans:String(d),v:d,num:1,st:[`2 h 30 min = 2,5 h`,`Distance = vitesse × durée = ${v} × 2,5`,`d = ${d} km`]}};
+G.proba=()=>{const t=R(0,2);
+if(t==0){const r=R(1,6),b=R(1,6),gr=R(0,3),n=r+b+gr,col=P(['rouge','bleue']),k=col=='rouge'?r:b,[N,D,g]=sp(k,n),[a2,b2]=sp(n-k,n),bl=(c,x)=>`${c} boule${c>1?'s':''} ${x}${c>1?'s':''}`;
+return{t:`Un sac contient ${bl(r,'rouge')}, ${bl(b,'bleue')}${gr?` et ${bl(gr,'verte')}`:''}. On tire une boule au hasard. Quelle est la probabilité de tirer une boule ${col} ?`,h:'Écris la fraction, par exemple 3/8',ans:N+'/'+D,d:`{${N}|${D}}`,c:[`{${k}|${n-k}}`,`{${a2}|${b2}}`,`{${k}|${n+1}}`,`{${N+1}|${D}}`,`{${N}|${D+1}}`],st:[`Cas possibles : ${r} + ${b}${gr?` + ${gr}`:''} = ${n} boules`,`Cas favorables : ${k} boule${k>1?'s':''} ${col}${k>1?'s':''}`,`P = {${k}|${n}}${g>1?` = {${N}|${D}}`:''}`]}}
+if(t==1){const E=P([['un nombre pair',3,'2, 4, 6'],['un multiple de 3',2,'3, 6'],['un nombre supérieur ou égal à 5',2,'5, 6'],['un 6',1,'6'],['un nombre impair',3,'1, 3, 5'],['un nombre inférieur à 3',2,'1, 2'],['un nombre premier',3,'2, 3, 5']]),[N,D,g]=sp(E[1],6),[a2,b2]=sp(6-E[1],6);
+return{t:`On lance un dé équilibré à 6 faces. Quelle est la probabilité d’obtenir ${E[0]} ?`,h:'Écris la fraction, par exemple 1/6',ans:N+'/'+D,d:`{${N}|${D}}`,c:[`{${E[1]}|${6-E[1]}}`,`{${a2}|${b2}}`,`{1|${E[1]}}`,`{${N+1}|${D}}`,`{${N}|${D+1}}`],st:[`Cas possibles : 6 faces`,`Cas favorables : ${E[2]} (${E[1]} face${E[1]>1?'s':''})`,`P = {${E[1]}|6}${g>1?` = {${N}|${D}}`:''}`]}}
+const k=P([1,2,3,4,6,7,8,9]),pa=+(k/10).toFixed(1),an=+((10-k)/10).toFixed(1);
+return{t:`La probabilité d’un événement A est ${dcm(pa)}. Quelle est la probabilité de l’événement contraire de A ?`,ans:dcm(an),c:[dcm(pa),dcm(+(1+pa).toFixed(1)),dcm(+((10-k)/100).toFixed(2)),dcm(+(pa-.1).toFixed(1))],st:[`Un événement et son contraire ont des probabilités dont la somme vaut 1`,`p(non A) = 1 − p(A) = 1 − ${dcm(pa)}`,`p(non A) = ${dcm(an)}`]}};
+PB.gc=()=>{const v=2*R(40,100),d=v*3/2;return{t:`Un TGV parcourt ${d} km en 1 h 30 min. Quelle est sa vitesse moyenne (en km/h) ?`,ans:String(v),st:[`1 h 30 min = 1,5 h`,`Vitesse = distance ÷ durée = ${d} ÷ 1,5`,`v = ${v} km/h`]}};
+PB.proba=()=>{const r=R(1,6),b=R(1,6),n=r+b,[N,D,g]=sp(b,n);return{t:`Une urne contient ${r} boule${r>1?'s':''} rouge${r>1?'s':''} et ${b} boule${b>1?'s':''} bleue${b>1?'s':''}. On tire une boule au hasard. Quelle est la probabilité que la boule ne soit pas rouge ?`,h:'Écris la fraction, par exemple 3/8',ans:N+'/'+D,d:`{${N}|${D}}`,st:[`Cas possibles : ${r} + ${b} = ${n} boules`,`Cas favorables (boules bleues) : ${b}`,`P = {${b}|${n}}${g>1?` = {${N}|${D}}`:''}`]}};
+PB.f_aire=()=>{const t=R(0,2);
+if(t==0){const L=R(12,40),l=R(8,25);return{t:`Un champ rectangulaire mesure ${L} m sur ${l} m. Quelle est son aire (en m²) ?`,ans:String(L*l),st:[`Aire d’un rectangle = longueur × largeur`,`A = ${L} × ${l}`,`A = ${L*l} m²`]}}
+if(t==1){const L=R(12,40),l=R(8,25);return{t:`On veut clôturer un champ rectangulaire de ${L} m sur ${l} m. Quelle longueur de clôture faut-il (en m) ?`,ans:String(2*(L+l)),st:[`Il faut le périmètre : 2 × (longueur + largeur)`,`P = 2 × (${L} + ${l}) = 2 × ${L+l}`,`P = ${2*(L+l)} m`]}}
+const b=2*R(2,6),h=R(3,9);return{t:`Un triangle a pour base ${b} cm et pour hauteur ${h} cm. Quelle est son aire (en cm²) ?`,ans:String(b*h/2),st:[`Aire d’un triangle = base × hauteur ÷ 2`,`A = ${b} × ${h} ÷ 2 = ${b*h} ÷ 2`,`A = ${b*h/2} cm²`]}};
+PB.f_vol=()=>{if(R(0,1)){const a=R(2,6);return{t:`Un cube a une arête de ${a} dm. Quelle est sa contenance en litres ? (1 dm³ = 1 L)`,ans:String(a**3),st:[`Volume d’un cube = a × a × a`,`V = ${a} × ${a} × ${a} = ${a**3} dm³`,`1 dm³ = 1 L donc ${a**3} L`]}}
+const n=R(2,9);return{t:`Une citerne contient ${n} m³ d’eau. Combien de litres cela représente-t-il ?`,ans:String(n*1000),st:[`1 m³ = 1 000 L`,`${n} × 1 000 = ${n*1000}`,`La citerne contient ${n*1000} L`]}};
+PB.f_gc=()=>{const v=2*R(40,100),d=v*3/2;return{t:`Un car met 1 h 30 min pour parcourir ${d} km. Quelle est sa vitesse moyenne (en km/h) ?`,ans:String(v),st:[`1 h 30 min = 1,5 h`,`v = distance ÷ durée = ${d} ÷ 1,5`,`v = ${v} km/h`]}};
+const cA=cq('Pour utiliser Pythagore ou la trigonométrie, le triangle doit être ___. L’___ est le côté opposé à l’angle droit.',['rectangle','hypoténuse'],['rectangle','hypoténuse','isocèle','hauteur'],['Il faut repérer l’angle droit avant d’écrire une égalité.','L’hypoténuse est le plus long côté du triangle rectangle.']),
+cB=cq('Pour utiliser Thalès, il faut des droites ___. Pour calculer un volume, il faut d’abord l’aire de la ___.',['parallèles','base'],['parallèles','base','perpendiculaires','hauteur'],['Thalès : deux droites parallèles coupant deux sécantes.','Volume = aire de la base × hauteur.']);
+C.p_geo=k=>(OFF.includes('thales')?cA:P([cA,cB]))(k);
+const n1=cq('Pour additionner des fractions, il faut le même ___. Pour soustraire un relatif, on ajoute son ___.',['dénominateur','opposé'],['dénominateur','opposé','numérateur','inverse'],['{1|4} + {2|4} = {3|4}.','5 − (−3) = 5 + 3.']),
+n2=cq('Les ___ et les divisions passent avant les additions. Pour développer k(a + b), on multiplie k par ___ terme.',['multiplications','chaque'],['multiplications','chaque','un seul','aucun'],['3 + 4 × 2 = 3 + 8 = 11.','k(a + b) = k × a + k × b.']);
+C.p_num=k=>P([n1,n2])(k);
+const f1=cq('Pour calculer une image, il faut une valeur pour ___. Pour trouver un antécédent, on résout une ___.',['x','équation'],['x','équation','f(x)','fraction'],['L’image de a est f(a).','Un antécédent de y est un x tel que f(x) = y.']),
+f2=cq('Pour calculer une médiane, on range d’abord les valeurs dans l’ordre ___. Une probabilité est un nombre compris entre 0 et ___.',['croissant','1'],['croissant','1','décroissant','100'],['La médiane se lit dans la série ordonnée.','0 : événement impossible ; 1 : événement certain.']);
+C.p_fn=k=>P([f1,f2])(k);
+const a1=cq('Périmètre d’un rectangle = 2 × (___ + ___). Aire d’un rectangle = longueur × ___.',[['longueur','largeur'],['longueur','largeur'],'largeur'],['longueur','largeur','largeur','hauteur'],['On additionne les 4 côtés : 2 × (L + l).','Aire = longueur × largeur.']),
+a2=cq('Aire d’un triangle = base × ___ ÷ ___.',['hauteur','2'],['hauteur','2','3','rayon'],['La hauteur est perpendiculaire à la base.','Un triangle est la moitié d’un parallélogramme.']),
+a3=cq('Périmètre d’un cercle = 2 × π × ___. Aire d’un disque = π × ___ × rayon.',[['rayon','r'],['rayon','r']],['rayon','diamètre','rayon','hauteur'],['Périmètre = 2 × π × r.','Aire = π × r × r = π × r².']);
+C.f_aire=k=>P([a1,a2,a3])(k);
+const v1=cq('Volume d’un prisme ou d’un cylindre = aire de la ___ × ___.',['base','hauteur'],['base','hauteur','face','largeur'],['On empile des bases identiques.','Volume = aire de la base × hauteur.']),
+v2=cq('Volume d’une pyramide ou d’un cône = {1|3} × aire de la base × ___.',['hauteur'],['hauteur','rayon','périmètre','diagonale'],['Le volume est le tiers du prisme de même base et de même hauteur.','V = {1|3} × B × h.']),
+v3=cq('1 L = ___ cm³ et 1 m³ = ___ L.',['1000','1000'],['1000','100','10','1000'],['1 L = 1 dm³ = 1 000 cm³.','1 m³ = 1 000 dm³ = 1 000 L.']);
+C.f_vol=k=>P([v1,v2,v3])(k);
+const t1=cq('Dans un triangle ABC rectangle en A : BC² = ___² + ___².',[['AB','AC'],['AB','AC']],['AB','AC','BC','DE'],['BC est l’hypoténuse.','Pythagore : BC² = AB² + AC².']),
+t2=cq('sin = ___ ÷ hypoténuse ; cos = ___ ÷ hypoténuse ; tan = opposé ÷ ___.',['opposé','adjacent','adjacent'],['opposé','adjacent','adjacent','angle'],['sin = opposé ÷ hypoténuse ; cos = adjacent ÷ hypoténuse.','tan = opposé ÷ adjacent.']),
+t3=cq('Pour calculer AC connaissant BC et AB : AC² = ___² − ___².',['BC','AB'],['BC','AB','AC','DE'],['On isole AC² dans BC² = AB² + AC².','AC² = BC² − AB².']);
+C.f_trig=k=>P([t1,t2,t3])(k);
+const g1=cq('Vitesse = ___ ÷ ___.',['distance',['durée','temps']],['distance','durée','vitesse','masse'],['v = d ÷ t.','120 km en 2 h : 60 km/h.']),
+g2=cq('Distance = ___ × ___.',[['vitesse','durée','temps'],['vitesse','durée','temps']],['vitesse','durée','distance','masse'],['d = v × t.','60 km/h pendant 2 h : 120 km.']),
+g3=cq('1 h = ___ min et 1 min = ___ s.',['60','60'],['60','100','24','60'],['1 h = 60 min.','1 min = 60 s.']);
+C.f_gc=k=>P([g1,g2,g3])(k);
+const q1=cq('Vitesse = ___ ÷ durée. À 60 km/h pendant 2 h, on parcourt ___ km.',['distance','120'],['distance','120','30','vitesse'],['v = d ÷ t, donc d = v × t.','60 × 2 = 120 km.']);
+C.gc=q1;
+const r1=cq('Une probabilité est un nombre compris entre ___ et ___.',['0','1'],['0','1','2','100'],['0 : événement impossible ; 1 : événement certain.','Exemple : P = {1|6} pour obtenir un 6 avec un dé.']),
+r2=cq('Probabilité = nombre de cas ___ ÷ nombre de cas ___.',['favorables','possibles'],['favorables','possibles','contraires','certains'],['P = cas favorables ÷ cas possibles.','Exemple : 3 boules rouges sur 10 : P = {3|10}.']);
+C.proba=k=>P([r1,r2])(k);
+const CH=[['Calcul littéral',[['subst','Substituer (remplacer)',0],['reduire','Réduire',0],['dsim','Distributivité simple',0],['ddist','Double distributivité',3],['fact','Factoriser',3]]],
+['Nombres et calculs',[['rel','Nombres relatifs',3],['prio','Priorités opératoires',3],['pct','Pourcentages',3],['puis','Puissances',3],['rac','Racines carrées',3],['gc','Grandeurs composées',0]]],
+['Fractions',[['comp','Comparer des fractions',0],['simp','Simplifier des fractions',0],['frac','Additionner des fractions',0],['mulf','Multiplier des fractions',0],['divf','Diviser des fractions',0]]],
+['Statistiques et probabilités',[['moy','Moyenne',3],['med','Médiane',3],['eta','Étendue',3],['freq','Fréquences',3],['proba','Probabilités',0]]],
+['Équations et fonctions',[['eq','Équations du 1er degré',3],['fonc','Image et antécédent',3]]],
+['Géométrie',[['pyth','Théorème de Pythagore',3],['trigo','Trigonométrie',3],['thales','Théorème de Thalès',3],['vol','Calculs de volumes',3],['solid','Reconnaître les solides',0]]],
+['Procédures',[['p_geo','Géométrie : de quoi ai-je besoin ?',0],['p_num','Calculs : quelle méthode ?',0],['p_fn','Fonctions, équations, stats, probabilités',0]]],
+['Formules',[['f_aire','Périmètres et aires',0],['f_vol','Volumes et conversions',0],['f_trig','Pythagore et trigonométrie',0],['f_gc','Vitesse, débit, durées',0]]]];
+const NM=Object.fromEntries(CH.flatMap(t=>t[1]));
+function mk(b,k){if(b.aoh)return{k:'aoh',t:b.t,st:b.st,d:b.ans,hint:b.hint,...b.aoh};const D=b.d||b.ans,f=b.fig||'';
+if(k=='qcm'){let s=[D];(b.c||[]).concat(b.num?[b.v+1,b.v-1,b.v+2,b.v-2].map(m):[]).forEach(x=>{if(!s.includes(x))s.push(x)});const o=sh(s.slice(0,4));return{k,t:b.t,o,a:o.indexOf(D),st:b.st,d:D,fig:f,hint:b.hint}}
+return{k,t:b.t,r:[b.ans],st:b.st,h:b.h,d:D,fig:f,hint:b.hint,sec:k=='flash'?15:0}}
+function gen(id,T){const k=P(T.size?[...T]:['qcm','qcm','saisie','flash','trous','mots']);let q;
+if(k=='trous'||k=='mots')q=C[id](k);else{const b=G[id]();q=mk(b,b.only?'qcm':k)}
+q.ch=id;if(q.k=='mots'){q.bank=sh(q.w);q.f=q.r.map(()=>-1)}return q}
+const BADGES=[['🌱','Premier pas','Termine une série'],['🔥','Régulier','Termine 3 séries'],['💯','Sans faute','Série parfaite (5 questions ou plus)'],['⚡','Éclair','3 questions flash réussies dans une série'],['🧭','Explorateur','Travaille 5 chapitres différents'],['🏋️','Marathon','Termine une série de 20 questions'],['🏆','Notion acquise','3 étoiles à une évaluation'],['🕵️','Détective','Résous 5 énigmes ou logigrammes'],['⚫','Ceinture noire','Obtiens toutes les ceintures de calcul'],['🏎️','Pilote','Gagne une course de calcul mental']];
+const app=document.getElementById('app');let S=null,user=null,run=null,tm=null,mix=true,sel=new Set(),cnt=10,other=false,rub='auto',typ=new Set(),lvl=2,bre=false;
+const key=u=>'maths3e:'+u;
+function load(u){try{return JSON.parse(localStorage.getItem(key(u)))||null}catch(e){return null}}
+function save(){try{localStorage.setItem(key(user),JSON.stringify(S))}catch(e){}}
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function login(){app.innerHTML=`<h1>Maths 3e</h1><p>Choisis un pseudo (pas ton vrai nom) pour retrouver ta progression sur ce téléphone.</p><div class="card"><input class="ans" id="u" maxlength="16" placeholder="Ton pseudo" aria-label="Pseudo"><button class="btn" id="go">Commencer</button></div>`;
+document.getElementById('go').onclick=()=>{const v=document.getElementById('u').value.trim();if(!v)return;user=v.toLowerCase();const ld=load(user);S=Object.assign({name:v,xp:0,runs:0,perfect:0,ch:[],bd:[],ev:{},fun:[],cm:{belts:[],kart:{},v2:1},st:{},fs:0,djs:[],dj:null},ld);if(ld&&ld.cm&&!ld.cm.v2){S.cm.belts=S.cm.belts.map(i=>i>=4?i+1:i);const kk={};Object.entries(S.cm.kart||{}).forEach(([a,b])=>kk[a>=4?+a+1:a]=b);S.cm.kart=kk;S.cm.v2=1}home()}}
+const bdrow=()=>S.bd.length?`<div class="bdrow">${S.bd.map(n=>{const b=BADGES.find(y=>y[1]==n);return`<span role="img" aria-label="Badge ${n}" title="${n}">${b[0]}</span>`}).join('')}</div>`:'';
+function home(){halt();applyFs();const dj=S.dj&&S.dj.k==dayKey(),sk=streak();
+app.innerHTML=`<div class="top"><span>Salut ${esc(S.name)} ! ${S.xp} points</span><span><button id="fs" aria-label="Taille du texte">Aa</button><button id="out">Changer</button></span></div>${bdrow()}<h1>On s’entraîne ?</h1><button class="mode" id="dj"><span class="ic">📅</span><span><b>Défi du jour</b><small>${dj?`✅ ${S.dj.ok} / ${S.dj.n} aujourd’hui`:'10 questions, les mêmes pour toute la classe'}${sk>1?` · série de ${sk} jours`:''}</small></span></button><button class="mode" id="auto"><span class="ic">🧮</span><span><b>Automatismes</b><small>Tous les chapitres, pour réviser les bases</small></span></button><button class="mode" id="train"><span class="ic">🎓</span><span><b>S’entraîner</b><small>Les notions du programme de 3e</small></span></button><button class="mode" id="ev"><span class="ic">📝</span><span><b>S’évaluer</b><small>Valide tes notions avec un petit test</small></span></button><button class="mode" id="cm"><span class="ic">🧠</span><span><b>Calcul mental</b><small>Course, rapidité et ceintures de calcul</small></span></button><button class="mode" id="fun"><span class="ic">🧩</span><span><b>Divertissement</b><small>Énigmes et logique, pour se détendre</small></span></button><button class="mode" id="bil"><span class="ic">📊</span><span><b>Mon bilan et ma sauvegarde</b><small>Suivi, résumé pour le prof, code de sauvegarde</small></span></button><p style="text-align:center;font-size:13px;margin-top:22px">Version du 4 décembre 2026</p>`;
+document.getElementById('out').onclick=()=>{S=null;login()};document.getElementById('auto').onclick=()=>setup('auto');document.getElementById('train').onclick=()=>setup('train');document.getElementById('ev').onclick=evalList;document.getElementById('fun').onclick=funMenu;document.getElementById('cm').onclick=cmMenu;document.getElementById('dj').onclick=startDaily;document.getElementById('bil').onclick=bilan;document.getElementById('fs').onclick=()=>{S.fs=((S.fs||0)+1)%3;save();applyFs()}}
+function setup(r){halt();if(r!=rub){rub=r;mix=true;sel.clear()}
+const tr=rub=='train',it=CH.map(t=>[t[0],t[1].filter(c=>(!tr||c[2]==3)&&!OFF.includes(c[0]))]).filter(t=>t[1].length);
+const ty=[['qcm','Quiz'],['saisie','Saisie'],['flash','Flash ⚡'],['trous','Texte à trous'],['mots','Mots à placer']];
+app.innerHTML=`<div class="top"><button id="bk">← Accueil</button></div>${bdrow()}<h1>${tr?'S’entraîner':'Automatismes'}</h1><p>${tr?'Les notions du programme de 3e.':'Tous les chapitres sont là.'} Ouvre un thème pour choisir tes chapitres.</p><button class="chk" id="mix"><b>🔀 Tout mélanger</b></button>`+
+it.map((t,i)=>`<details><summary><span>${t[0]} <small class="nb" data-t="${i}"></small></span></summary>${t[1].map(c=>`<button class="chk" data-id="${c[0]}">${c[1]}</button>`).join('')}</details>`).join('')+
+`<h2>Type d’exercice</h2><div class="chips"><button class="chip" id="tall">Tous</button>${ty.map(x=>`<button class="chip" data-ty="${x[0]}">${x[1]}</button>`).join('')}</div><h2>Niveau</h2><div class="chips">${[['1','Découverte'],['2','Standard'],['3','Défi']].map(x=>`<button class="chip" data-lv="${x[0]}">${x[1]}</button>`).join('')}</div><h2>Mode</h2><div class="chips"><button class="chip" id="m0">Entraînement</button><button class="chip" id="m1">Brevet (chrono, correction à la fin)</button></div><h2>Combien de questions ?</h2><div class="chips">${[5,10,15,20].map(n=>`<button class="chip" data-n="${n}">${n}</button>`).join('')}<button class="chip" id="oth">Autre</button></div><input class="ans" id="nb" type="number" inputmode="numeric" min="1" max="50" style="margin-top:10px" aria-label="Nombre de questions (1 à 50)"><button class="btn go" id="start">Lancer</button>`;
+const $=s=>[...app.querySelectorAll(s)],g=s=>app.querySelector(s),pr=(e,v)=>e.setAttribute('aria-pressed',v);
+const sync=()=>{pr(g('#mix'),mix);$('[data-id]').forEach(b=>pr(b,!mix&&sel.has(b.dataset.id)));
+$('.nb').forEach(s=>{const k=it[s.dataset.t][1].filter(c=>sel.has(c[0])).length;s.textContent=!mix&&k?'('+k+')':''});
+pr(g('#tall'),!typ.size);$('[data-ty]').forEach(b=>pr(b,typ.has(b.dataset.ty)));
+$('[data-n]').forEach(b=>pr(b,!other&&cnt==+b.dataset.n));pr(g('#oth'),other);
+$('[data-lv]').forEach(b=>pr(b,lvl==+b.dataset.lv));pr(g('#m0'),!bre);pr(g('#m1'),bre);g('#nb').hidden=!other;g('#nb').value=cnt;g('#start').disabled=!(mix||sel.size)};
+g('#bk').onclick=home;
+g('#mix').onclick=()=>{mix=true;sel.clear();sync()};
+$('[data-id]').forEach(b=>b.onclick=()=>{mix=false;const i=b.dataset.id;sel.has(i)?sel.delete(i):sel.add(i);if(!sel.size)mix=true;sync()});
+g('#tall').onclick=()=>{typ.clear();sync()};
+$('[data-lv]').forEach(b=>b.onclick=()=>{lvl=+b.dataset.lv;sync()});g('#m0').onclick=()=>{bre=false;sync()};g('#m1').onclick=()=>{bre=true;sync()};
+$('[data-ty]').forEach(b=>b.onclick=()=>{const t=b.dataset.ty;typ.has(t)?typ.delete(t):typ.add(t);sync()});
+$('[data-n]').forEach(b=>b.onclick=()=>{other=false;cnt=+b.dataset.n;sync()});
+g('#oth').onclick=()=>{other=true;sync();g('#nb').focus()};
+g('#nb').oninput=e=>{cnt=Math.max(1,Math.min(50,parseInt(e.target.value)||1))};
+g('#start').onclick=()=>{const ids=mix?it.flatMap(t=>t[1].map(c=>c[0])):[...sel];let o=[];while(o.length<cnt)o=o.concat(sh(ids));let qs;LV=lvl;try{qs=o.slice(0,cnt).map(id=>gen(id,typ))}finally{LV=2}
+run={qs,i:0,ok:0,fl:0,stat:{}};if(bre){qs.forEach(q=>q.sec=0);run.brevet=1;run.t0=Date.now();run.limit=cnt*60;run.log=[]}show()};
+sync()}
+function evalQs(id){const co=C[id](P(['trous','mots'])),ap=[0,1].map(()=>{const b=G[id]();return mk(b,b.only||Math.random()<.5?'qcm':'saisie')}),pb0={h:'Écris seulement le nombre',...PB[id]()},pb=mk(pb0,pb0.only?'qcm':'saisie'),qs=[co,...ap,pb];
+['Cours','Application directe','Application directe','Petit problème'].forEach((l,i)=>{qs[i].lv=l;qs[i].ch=id});
+qs.forEach(q=>{if(q.k=='mots'){q.bank=sh(q.w);q.f=q.r.map(()=>-1)}});return qs}
+const star=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+let evOpen=new Set();
+function evalList(){halt();
+const it=CH.map((t,ti)=>[t[0],t[1].filter(c=>!OFF.includes(c[0])),ti]).filter(t=>t[1].length);
+app.innerHTML=`<div class="top"><button id="bk">← Accueil</button></div>${bdrow()}<h1>S’évaluer</h1><p>Pour chaque notion : une question de cours, deux applications directes et un petit problème. Tu peux te retester quand tu veux.</p>`+
+it.map(t=>{const ok=t[1].filter(c=>(S.ev[c[0]]||{}).last==3).length;return`<details data-t="${t[2]}" ${evOpen.has(t[2])?'open':''}><summary><span>${t[0]} <small class="nb">${ok}/${t[1].length} acquises</small></span></summary>${t[1].map(c=>{const e=S.ev[c[0]];return`<button class="chk" data-id="${c[0]}"><span>${c[1]}${e?`<br><small>${e.n} essai${e.n>1?'s':''} · dernier : ${e.date}</small>`:''}</span><span class="stars">${star(e?e.last:0)}</span></button>`}).join('')}</details>`}).join('');
+document.getElementById('bk').onclick=home;
+app.querySelectorAll('details').forEach(d=>d.ontoggle=()=>{d.open?evOpen.add(+d.dataset.t):evOpen.delete(+d.dataset.t)});
+app.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>startEval(b.dataset.id))}
+function startEval(id){run={qs:evalQs(id),i:0,ok:0,fl:0,stat:{},res:[],ev:id};show()}
+function endEval(){const{ok,qs,ev:id,res}=run,s=ok>=4?3:ok==3?2:ok==2?1:0,sm=['🙁','😐','🙂','😄'][s],msg=['À revoir : va t’entraîner puis retente !','En cours d’acquisition : encore un effort.','Presque acquis, bravo !','Notion acquise, bravo !'][s];
+const pr=S.ev[id]||{};S.ev[id]={last:s,best:Math.max(pr.best||0,s),n:(pr.n||0)+1,date:new Date().toLocaleDateString('fr-FR')};
+S.xp+=ok*10;S.runs++;aggSt(run.stat);if(!S.ch.includes(id))S.ch.push(id);const nw=[];
+[[1,'Premier pas'],[S.runs>=3,'Régulier'],[Object.values(S.ev).some(e=>e.best==3),'Notion acquise'],[S.ch.length>=5,'Explorateur']].forEach(([c,nm])=>{if(c&&!S.bd.includes(nm)){S.bd.push(nm);nw.push(nm)}});save();
+app.innerHTML=`<div style="font-size:64px;text-align:center">${sm}</div><h1 style="text-align:center">${NM[id]}</h1><p style="text-align:center"><span class="stars" style="font-size:32px">${star(s)}</span><br>${msg}</p><div class="card">${res.map(r=>`${r[1]?'✅':'❌'} ${r[0]}`).join('<br>')}</div>`+(nw.length?`<div class="card"><b>Nouveau badge !</b><div class="badges">`+nw.map(x=>{const b=BADGES.find(y=>y[1]==x);return`<div class="bd"><span>${b[0]}</span><b>${b[1]}</b></div>`}).join('')+`</div></div>`:'')+`<button class="btn" id="re">Me retester</button><button class="btn alt" id="ls">Mes notions</button><button class="btn alt" id="hm">Accueil</button>`;
+document.getElementById('re').onclick=()=>startEval(id);document.getElementById('ls').onclick=evalList;document.getElementById('hm').onclick=home}
+NM.suite='Suites logiques';NM.pyr='Pyramides de nombres';
+const nm2=s=>norm(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const EN=[
+{q:`Un escargot veut grimper en haut d’un mur de 10 m. Chaque jour il monte de 3 m, et chaque nuit il redescend de 2 m. Au bout de combien de jours arrive-t-il en haut ?`,a:['8'],h:`Regarde ce qui se passe le dernier jour : a-t-il encore le temps de redescendre ?`,e:`Chaque jour complet fait gagner 1 m (3 − 2). Après 7 jours, il est à 7 m. Le 8ᵉ jour, il monte de 3 m et atteint 10 m avant la nuit. Réponse : 8 jours.`},
+{q:`Un livre et un stylo coûtent 11 € ensemble. Le livre coûte 10 € de plus que le stylo. Combien coûte le stylo (en €) ?`,a:['0.5','0.50','50centimes'],h:`Ce n’est pas 1 € : le livre coûterait alors 11 € et le total serait 12 €.`,e:`Soit s le prix du stylo : s + (s + 10) = 11, donc 2s = 1 et s = 0,50 €. Le livre coûte 10,50 €.`},
+{q:`Quel est le nombre suivant ? 2 ; 3 ; 5 ; 7 ; 11 ; 13 ; ?`,a:['17'],h:`Ces nombres n’ont que deux diviseurs : 1 et eux-mêmes.`,e:`Ce sont les nombres premiers. Après 13, les nombres 14, 15 et 16 ne sont pas premiers : le suivant est 17.`},
+{q:`3 chats attrapent 3 souris en 3 minutes. Combien de chats faut-il pour attraper 100 souris en 100 minutes ?`,a:['3'],h:`Combien de souris les 3 chats attrapent-ils par minute ?`,e:`3 chats attrapent 3 souris en 3 minutes : 1 souris par minute. Pour 100 souris en 100 minutes, il faut aussi 1 souris par minute : 3 chats suffisent.`},
+{q:`Combien de carrés (de toutes tailles) peut-on compter dans un quadrillage de 3 × 3 cases ?`,a:['14'],h:`N’oublie pas les carrés de 2 × 2 cases et le grand carré qui contient tout.`,e:`9 petits carrés (1 × 1) + 4 carrés de 2 × 2 + 1 carré de 3 × 3 = 14.`},
+{q:`Je suis un nombre à deux chiffres. Mon chiffre des dizaines est le double de mon chiffre des unités, et la somme de mes chiffres est 9. Qui suis-je ?`,a:['63'],h:`Appelle u le chiffre des unités : celui des dizaines vaut 2u.`,e:`u + 2u = 9, donc 3u = 9 et u = 3. Les dizaines valent 6 : je suis 63.`},
+{q:`Une horloge sonne 6 coups en 5 secondes. Combien de secondes lui faut-il pour sonner 12 coups ?`,a:['11','11s','11secondes'],h:`Compte les intervalles entre les coups, pas les coups.`,e:`6 coups ont 5 intervalles : 5 s, donc 1 s par intervalle. 12 coups ont 11 intervalles : 11 s.`},
+{q:`Je pense à un nombre. Je le multiplie par 3, j’ajoute 4, puis je divise par 2 : j’obtiens 11. Quel est mon nombre ?`,a:['6'],h:`Remonte le calcul à l’envers, avec les opérations inverses.`,e:`À l’envers : 11 × 2 = 22, puis 22 − 4 = 18, puis 18 ÷ 3 = 6. Vérification : 6 × 3 = 18 ; 18 + 4 = 22 ; 22 ÷ 2 = 11 ✓.`},
+{q:`Combien de fois peut-on soustraire 5 de 25 ?`,a:['1','1fois','une','unefois'],h:`Après la première soustraction, que reste-t-il de 25 ?`,e:`Une seule fois : ensuite, on ne soustrait plus 5 de 25 mais de 20 !`},
+{q:`Léo a 3 sœurs. Chacune de ses sœurs a exactement un frère. Combien d’enfants y a-t-il dans la famille ?`,a:['4'],h:`Qui est le frère de chaque sœur ?`,e:`Le frère de chaque sœur est Léo. Il y a donc Léo et ses 3 sœurs : 4 enfants.`},
+{q:`Trois frères, Max, Noé et Léo, sont soupçonnés d’avoir cassé un vase. Un seul des trois dit la vérité. Max : « C’est Noé. » Noé : « Ce n’est pas moi. » Léo : « Ce n’est pas Max. » Qui a cassé le vase ?`,a:['max'],h:`Teste chaque coupable possible et compte combien de frères disent la vérité.`,e:`Si c’est Max : seul Noé dit vrai (1 vérité) ✓. Si c’est Noé : Max et Léo disent vrai (2 vérités) ✗. Si c’est Léo : Noé et Léo disent vrai (2 vérités) ✗. Le coupable est donc Max.`},
+{q:`Sur une île, les chevaliers disent toujours la vérité et les menteurs mentent toujours. Alex dit : « Bob et moi, nous sommes tous les deux des menteurs. » Bob est-il un chevalier ou un menteur ?`,a:['chevalier','unchevalier'],h:`Suppose qu’Alex est un chevalier : que se passe-t-il ?`,e:`Si Alex était chevalier, sa phrase serait vraie, donc il serait menteur : impossible. Alex est donc menteur et sa phrase est fausse : Bob et lui ne sont pas tous les deux menteurs. Comme Alex est menteur, Bob est chevalier.`},
+{q:`Dans une classe de 28 élèves, 15 font du foot et 18 de la natation. Chaque élève fait au moins l’un des deux sports. Combien d’élèves font les deux ?`,a:['5'],h:`Si tu additionnes 15 et 18, certains élèves sont comptés deux fois.`,e:`15 + 18 = 33, mais il n’y a que 28 élèves : les 5 élèves en trop sont ceux comptés deux fois. 33 − 28 = 5.`},
+{q:`Quel est le plus petit nombre entier positif divisible à la fois par 2, 3, 4, 5 et 6 ?`,a:['60'],h:`Cherche d’abord un multiple de 4 et de 5, puis vérifie pour 3 et 6.`,e:`Il faut un multiple de 4 et de 5 : 20, 40, 60… Seul 60 est aussi divisible par 3 (donc par 6). Réponse : 60.`},
+{q:`Un fermier a des poules et des lapins : en tout 20 têtes et 56 pattes. Combien a-t-il de lapins ?`,a:['8'],h:`Si les 20 animaux étaient des poules, combien de pattes y aurait-il ?`,e:`20 poules auraient 40 pattes. Il y a 16 pattes en plus : chaque lapin en apporte 2 de plus qu’une poule, donc 16 ÷ 2 = 8 lapins.`},
+{q:`Combien y a-t-il de mois dans l’année qui ont 28 jours ?`,a:['12'],h:`Un mois de 31 jours a-t-il aussi 28 jours ?`,e:`Les 12 mois ont au moins 28 jours : la réponse est 12.`}];
+const LG=[
+{n:'Animaux et sports',k:['Élèves','Animaux','Sports'],c:[['Léa','Tom','Inès'],['chat','chien','lapin'],['foot','judo','danse']],sol:[[0,0],[2,1],[1,2]],cl:['Léa n’a pas de chien.','Le propriétaire du lapin fait du judo.','Tom ne fait pas de foot et n’a pas de chat.','Inès ne fait pas de judo.','Inès n’a pas de chat.','Le propriétaire du chat fait du foot.']},
+{n:'Matières et cartables',k:['Élèves','Matières','Cartables'],c:[['Zoé','Hugo','Nina'],['maths','sport','musique'],['rouge','bleu','vert']],sol:[[0,1],[2,2],[1,0]],cl:['Nina n’aime pas les maths.','Celui qui a le cartable bleu aime les maths.','Hugo n’a pas le cartable rouge.','Zoé n’aime pas le sport.','Celui qui aime la musique a le cartable vert.','Zoé n’aime pas la musique.']}];
+function solved(k){S.fun=S.fun||[];let nb='';if(!S.fun.includes(k)){S.fun.push(k);S.xp+=10;if(S.fun.length>=5&&!S.bd.includes('Détective')){S.bd.push('Détective');nb='<br>🕵️ Nouveau badge : Détective !'}save()}return nb}
+const has=k=>(S.fun||[]).includes(k);
+const LP={ani:[['chat','a un chat','n’a pas de chat'],['chien','a un chien','n’a pas de chien'],['lapin','a un lapin','n’a pas de lapin'],['poisson','a un poisson','n’a pas de poisson']],
+spo:[['foot','fait du foot','ne fait pas de foot'],['judo','fait du judo','ne fait pas de judo'],['tennis','fait du tennis','ne fait pas de tennis'],['natation','fait de la natation','ne fait pas de natation']],
+mat:[['maths','aime les maths','n’aime pas les maths'],['sport','aime le sport','n’aime pas le sport'],['musique','aime la musique','n’aime pas la musique'],['dessin','aime le dessin','n’aime pas le dessin']],
+pul:[['rouge','porte un pull rouge','ne porte pas de pull rouge'],['bleu','porte un pull bleu','ne porte pas de pull bleu'],['vert','porte un pull vert','ne porte pas de pull vert'],['jaune','porte un pull jaune','ne porte pas de pull jaune']]};
+const LK={ani:'Animaux',spo:'Sports',mat:'Matières',pul:'Pulls'};
+function perms(n){if(n==1)return[[0]];const o=[];perms(n-1).forEach(p=>{for(let i=0;i<=p.length;i++){const q=[...p];q.splice(i,0,n-1);o.push(q)}});return o}
+function genLG(n){const names=sh(['Léa','Tom','Inès','Hugo','Zoé','Nina','Maël','Jade','Lucas','Emma']).slice(0,n),ks=sh(Object.keys(LP)).slice(0,2),it=ks.map(k=>sh(LP[k]).slice(0,n)),pm=perms(n),A=[sh(pm)[0],sh(pm)[0]];
+let cand=[];
+for(let p=0;p<n;p++)for(let a=0;a<2;a++)for(let i=0;i<n;i++)if(A[a][p]!=i)cand.push({t:`${names[p]} ${it[a][i][2]}.`,f:x=>x[a][p]!=i});
+for(let i=0;i<n;i++)for(let j=0;j<n;j++){const tr=A[1][A[0].indexOf(i)]==j;cand.push({t:`Celui qui ${it[0][i][1]} ${tr?it[1][j][1]:it[1][j][2]}.`,f:x=>(x[1][x[0].indexOf(i)]==j)==tr})}
+cand=sh(cand);const all=[];pm.forEach(a=>pm.forEach(b=>all.push([a,b])));
+let ch=[],cur=all;for(const c of cand){const nx=cur.filter(x=>c.f(x));if(nx.length<cur.length){ch.push(c);cur=nx}if(cur.length==1)break}
+if(cur.length!=1)return genLG(n);
+for(let i=ch.length-1;i>=0;i--){const t=ch.filter((_,j)=>j!=i);if(all.filter(x=>t.every(c=>c.f(x))).length==1)ch=t}
+return{n:'Logigramme',k:['Élèves',LK[ks[0]],LK[ks[1]]],c:[names,it[0].map(x=>x[0]),it[1].map(x=>x[0])],sol:names.map((_,p)=>[A[0][p],A[1][p]]),cl:ch.map(c=>c.t)}}
+function magicQ(){const b=[[2,7,6],[9,5,1],[4,3,8]],k=R(0,12),mm=P([1,1,2,3]);let B=b;for(let i=R(0,3);i>0;i--)B=B[0].map((_,c)=>B.map(r=>r[c]).reverse());
+const sq=B.map(r=>r.map(x=>x*mm+k)),S0=15*mm+3*k,Ls=[0,1,2].flatMap(r=>[[[r,0],[r,1],[r,2]],[[0,r],[1,r],[2,r]]]).concat([[[0,0],[1,1],[2,2]],[[0,2],[1,1],[2,0]]]);
+for(;;){const hid=sh([0,1,2,3,4,5,6,7,8]).slice(0,R(3,4)).map(x=>[Math.floor(x/3),x%3]),kn=sq.map((r,i)=>r.map((_,j)=>!hid.some(h=>h[0]==i&&h[1]==j)));
+let c=1;while(c){c=0;Ls.forEach(l=>{const u=l.filter(([i,j])=>!kn[i][j]);if(u.length==1){kn[u[0][0]][u[0][1]]=true;c=1}})}
+if(kn.every(r=>r.every(x=>x)))return{sq,hid,S0}}}
+function magicPlay(){const{sq,hid,S0}=magicQ(),H=(i,j)=>hid.some(h=>h[0]==i&&h[1]==j);
+app.innerHTML=`<div class="top"><button id="bk">← Divertissement</button></div><h1>Carré magique</h1><p>Chaque ligne, chaque colonne et chaque diagonale ont pour somme <b>${S0}</b>. Complète les cases vides.</p><div class="card"><table class="lg">${sq.map((r,i)=>`<tr>${r.map((x,j)=>`<td>${H(i,j)?`<input class="mgi" data-i="${i}" data-j="${j}" type="number" inputmode="numeric" aria-label="Ligne ${i+1}, colonne ${j+1}">`:`<b class="mgc">${x}</b>`}</td>`).join('')}</tr>`).join('')}</table></div><button class="btn" id="v">Vérifier</button><button class="btn alt" id="nw">Un autre carré</button><button class="btn alt" id="so">Voir la solution</button><div id="fb"></div>`;
+const fb=document.getElementById('fb'),I=[...app.querySelectorAll('.mgi')];
+document.getElementById('bk').onclick=funMenu;document.getElementById('nw').onclick=magicPlay;
+document.getElementById('v').onclick=()=>{const w=I.filter(x=>x.value===''||+x.value!=sq[x.dataset.i][x.dataset.j]).length;
+fb.innerHTML=w?`<div class="fb bad">${w} case${w>1?'s':''} à corriger ou à compléter. Astuce : cherche une ligne où il ne manque qu’un seul nombre.</div>`:`<div class="fb good"><b>Bravo, carré magique réussi !</b>${solved('m'+Date.now())}</div>`};
+document.getElementById('so').onclick=()=>{I.forEach(x=>x.value=sq[x.dataset.i][x.dataset.j]);fb.innerHTML=`<div class="fb"><b>Solution</b><br>On complète une ligne, colonne ou diagonale où il ne manque qu’un nombre : somme ${S0} − les nombres connus.</div>`}}
+function pyrQ(){const a=R(1,9),b=R(1,9),c=R(1,9),x=a+b,y=b+c,T=x+y,v=[T,x,y,a,b,c],h=R(0,5),f=i=>i==h?'<span class="pc q0">?</span>':`<span class="pc">${v[i]}</span>`,
+ex=[`${x} + ${y} = ${T}`,`${a} + ${b} = ${x}`,`${b} + ${c} = ${y}`,`${x} − ${b} = ${a}`,`${x} − ${a} = ${b}`,`${y} − ${b} = ${c}`][h];
+return{t:`Dans cette pyramide, chaque case est la somme des deux cases juste en dessous. Trouve le nombre caché.<div class="pyr"><div>${f(0)}</div><div>${f(1)}${f(2)}</div><div>${f(3)}${f(4)}${f(5)}</div></div>`,h:'Écris seulement le nombre',ans:String(v[h]),st:[`Chaque case est la somme des deux cases juste en dessous`,`Calcul : ${ex}`,`Le nombre caché est ${v[h]}`]}}
+function startPyr(){run={qs:[0,1,2,3,4].map(()=>{const q=mk(pyrQ(),'saisie');q.lv='Pyramide';q.ch='pyr';return q}),i:0,ok:0,fl:0,stat:{},res:[],back:funMenu};show()}
+function funMenu(){halt();
+const it=[['e','🕵️','Énigmes',`${EN.filter((_,i)=>has('e'+i)).length} / ${EN.length} résolues`],['s','🔢','Suites logiques','Trouve le terme suivant'],['p','🔺','Pyramides de nombres','Chaque case est la somme des deux du dessous'],['m','🔮','Carrés magiques','Toutes les sommes doivent être égales'],['l','🧩','Logigrammes',`${LG.filter((_,i)=>has('l'+i)).length} / ${LG.length} résolus, et des nouveaux à volonté`]];
+app.innerHTML=`<div class="top"><button id="bk">← Accueil</button></div>${bdrow()}<h1>Divertissement</h1><p>Un moment de détente : énigmes et logique, sans note. Prends ton temps !</p>`+it.map(x=>`<button class="mode" data-k="${x[0]}"><span class="ic">${x[1]}</span><span><b>${x[2]}</b><small>${x[3]}</small></span></button>`).join('');
+document.getElementById('bk').onclick=home;app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>({e:()=>funList('e'),s:startSuites,p:startPyr,m:magicPlay,l:()=>funList('l')})[b.dataset.k]())}
+function funList(t){const A=t=='e'?EN:LG;
+app.innerHTML=`<div class="top"><button id="bk">← Divertissement</button></div><h1>${t=='e'?'Énigmes':'Logigrammes'}</h1>`+A.map((x,i)=>`<button class="chk" data-i="${i}"><span>${t=='e'?'Énigme '+(i+1):x.n}</span><span>${has(t+i)?'✅':''}</span></button>`).join('')+(t=='l'?`<button class="chk" data-r="3"><span>🎲 Nouveau logigramme (3 élèves)</span></button><button class="chk" data-r="4"><span>🎲 Nouveau logigramme (4 élèves, difficile)</span></button>`:'');
+document.getElementById('bk').onclick=funMenu;
+app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>t=='e'?enigme(+b.dataset.i):lgPlay(LG[+b.dataset.i],'l'+b.dataset.i));
+app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>lgPlay(genLG(+b.dataset.r),'g'+Date.now()))}
+function enigme(i){const e=EN[i];
+app.innerHTML=`<div class="top"><button id="bk">← Les énigmes</button></div><div class="card"><p class="kind">Énigme ${i+1}</p><p class="q" style="line-height:1.5">${e.q}</p><input class="ans" id="a" autocomplete="off" aria-label="Ta réponse"><button class="btn" id="v">Vérifier</button><button class="btn alt" id="hn">Un indice</button><button class="btn alt" id="so">Voir la solution</button><div id="fb"></div></div>`;
+const fb=document.getElementById('fb'),a=document.getElementById('a');
+document.getElementById('bk').onclick=()=>funList('e');
+document.getElementById('v').onclick=()=>{if(e.a.map(nm2).includes(nm2(a.value))){const nb=solved('e'+i);fb.innerHTML=`<div class="fb good"><b>Bravo !</b>${nb}<br><br>${e.e}</div>`}else fb.innerHTML=`<div class="fb bad">Pas tout à fait… réessaie, ou demande un indice !</div>`};
+a.onkeydown=ev=>{if(ev.key=='Enter')document.getElementById('v').click()};
+document.getElementById('hn').onclick=()=>{fb.innerHTML=`<div class="fb">💡 ${e.h}</div>`};
+document.getElementById('so').onclick=()=>{fb.innerHTML=`<div class="fb"><b>Solution</b><br>${e.e}</div>`}}
+function lgPlay(L,key){const n=L.c[0].length,g=[0,1,2].map(()=>Array.from({length:n},()=>Array(n).fill(0))),T=(b,r,c)=>b==0?L.sol[c][0]==r:b==1?L.sol[c][1]==r:L.sol.some(s=>s[0]==c&&s[1]==r);
+const tb=b=>{const Rw=b?L.c[2]:L.c[1],Cl=b==2?L.c[1]:L.c[0];return`<p class="kind">${b?L.k[2]:L.k[1]} / ${b==2?L.k[1]:L.k[0]}</p><table class="lg"><tr><th></th>${Cl.map(x=>`<th>${x}</th>`).join('')}</tr>${Rw.map((y,r)=>`<tr><th class="r">${y}</th>${Cl.map((_,c)=>`<td><button class="lc" data-b="${b}" data-r="${r}" data-c="${c}" aria-label="${y} / ${Cl[c]}"></button></td>`).join('')}</tr>`).join('')}</table>`};
+app.innerHTML=`<div class="top"><button id="bk">← Les logigrammes</button></div><h1>${L.n}</h1><p>Touche une case : ✗ = impossible, ✓ = sûr.</p><div class="card"><b>Indices</b><ol>${L.cl.map(x=>`<li>${x}</li>`).join('')}</ol></div><div class="card">${tb(0)}${tb(1)}${tb(2)}</div><button class="btn" id="v">Vérifier</button><button class="btn alt" id="so">Voir la solution</button><div id="fb"></div>`;
+document.getElementById('bk').onclick=()=>funList('l');
+app.querySelectorAll('.lc').forEach(x=>x.onclick=()=>{const{b,r,c}=x.dataset,v=g[b][r][c]=(g[b][r][c]+1)%3;x.textContent=['','✗','✓'][v];x.className='lc'+(v==2?' y':v==1?' n':'')});
+const fb=document.getElementById('fb'),sol=L.sol.map((s,p)=>`${L.c[0][p]} : ${L.c[1][s[0]]}, ${L.c[2][s[1]]}`).join('<br>');
+document.getElementById('v').onclick=()=>{let bad=0,miss=0;g.forEach((B,b)=>B.forEach((row,r)=>row.forEach((v,c)=>{const t=T(b,r,c);if(v==2&&!t)bad++;if(t&&v!=2)miss++})));
+fb.innerHTML=!bad&&!miss?`<div class="fb good"><b>Bravo, logigramme résolu !</b>${solved(key)}<br><br>${sol}</div>`:`<div class="fb bad">${bad?`Il y a ${bad} ✓ incorrecte${bad>1?'s':''}.`:'Aucune ✓ fausse pour l’instant, mais'} ${miss?`Il te manque encore ${miss} ✓.`:''}</div>`};
+document.getElementById('so').onclick=()=>{fb.innerHTML=`<div class="fb"><b>Solution</b><br>${sol}</div>`}}
+function suiteQ(){const t=R(0,4);let L=[],rule,calc;
+if(t==0){const a=R(1,20),d=R(2,9);L=[0,1,2,3,4,5].map(i=>a+d*i);rule=`on ajoute ${d} à chaque fois`;calc=`${L[4]} + ${d} = ${L[5]}`}
+else if(t==1){const a=R(1,4),r=P([2,3]);L=[0,1,2,3,4,5].map(i=>a*r**i);rule=`on multiplie par ${r} à chaque fois`;calc=`${L[4]} × ${r} = ${L[5]}`}
+else if(t==2){const a=R(0,5),d=R(1,3);L=[a];for(let i=0;i<5;i++)L.push(L[i]+d+i);rule=`on ajoute ${d}, puis ${d+1}, puis ${d+2}… (l’écart augmente de 1 à chaque fois)`;calc=`${L[4]} + ${d+4} = ${L[5]}`}
+else if(t==3){const a=R(1,4),b=R(2,5);L=[a,b];for(let i=2;i<6;i++)L.push(L[i-1]+L[i-2]);rule=`chaque terme est la somme des deux précédents`;calc=`${L[3]} + ${L[4]} = ${L[5]}`}
+else{const k=R(0,5);L=[1,2,3,4,5,6].map(n=>n*n+k);rule=`ce sont les carrés 1², 2², 3²…${k?` auxquels on ajoute ${k}`:''}`;calc=`6² ${k?'+ '+k+' ':''}= ${L[5]}`}
+return{t:`Complète la suite logique : ${L.slice(0,5).join(' ; ')} ; ?`,h:'Écris seulement le nombre',ans:String(L[5]),st:[`Règle : ${rule}`,`Terme suivant : ${calc}`]}}
+function startSuites(){run={qs:[0,1,2,3,4].map(()=>{const q=mk(suiteQ(),'saisie');q.lv='Suite logique';q.ch='suite';return q}),i:0,ok:0,fl:0,stat:{},res:[],back:funMenu};show()}
+let tok=0,raf=0;
+function halt(){clearInterval(tm);cancelAnimationFrame(raf);tok++;document.onkeydown=null}
+const BELT=[['⚪','Blanche','Additions et soustractions jusqu’à 20'],['🟡','Jaune','Additions et soustractions jusqu’à 100'],['🟠','Orange','Tables de multiplication'],['🟢','Verte','Divisions, × 10 et × 100'],['🟣','Violette','Décimaux : × 10, × 100, × 0,1, × 0,01…'],['🔵','Bleue','Les 4 opérations mélangées'],['🟤','Marron','Nombres relatifs : + et −'],['⚫','Noire','Nombres relatifs : les 4 opérations']];
+let cml=0;const fm=x=>m(String(x).replace('.',','));
+function cmQ(L){let a,b,t,v;const o=R(0,3);
+if(L==0){if(R(0,1)){a=R(2,20);b=R(1,20);t=`${a} + ${b}`;v=a+b}else{a=R(5,20);b=R(1,a);t=`${a} − ${b}`;v=a-b}}
+else if(L==1){if(R(0,1)){a=R(10,70);b=R(10,50);t=`${a} + ${b}`;v=a+b}else{a=R(30,99);b=R(11,a-1);t=`${a} − ${b}`;v=a-b}}
+else if(L==2){a=R(2,9);b=R(2,9);t=`${a} × ${b}`;v=a*b}
+else if(L==3){const k=R(0,2);if(k==0){b=R(2,9);v=R(2,9);a=b*v;t=`${a} ÷ ${b}`}else if(k==1){a=R(2,9);b=P([10,100]);t=`${a} × ${b}`;v=a*b}else{v=R(11,99);a=v*10;t=`${a} ÷ 10`}}
+else if(L==4){const n=R(2,99),op=R(0,3),f=e=>+(n*10**e).toFixed(6);
+if(op==0){a=f(-R(0,2));b=10**R(1,3);t=`${dcm(a)} × ${b}`;v=+(a*b).toFixed(6)}
+else if(op==1){a=f(-R(0,1));b=10**R(1,2);t=`${dcm(a)} ÷ ${b}`;v=+(a/b).toFixed(6)}
+else if(op==2){a=f(-R(0,1));b=+(10**-R(1,2)).toFixed(2);t=`${dcm(a)} × ${dcm(b)}`;v=+(a*b).toFixed(6)}
+else{a=f(-R(0,2));b=+(10**-R(1,2)).toFixed(2);t=`${dcm(a)} ÷ ${dcm(b)}`;v=+(a/b).toFixed(6)}}
+else if(L==5){if(o==0){a=R(100,400);b=R(11,99);t=`${a} + ${b}`;v=a+b}else if(o==1){a=R(150,500);b=R(11,99);t=`${a} − ${b}`;v=a-b}else if(o==2){a=P([12,15,25,11,13,14,16,20]);b=R(2,6);t=`${a} × ${b}`;v=a*b}else{b=R(2,9);v=R(11,25);a=b*v;t=`${a} ÷ ${b}`}}
+else{a=nz(-20,20);b=nz(-20,20);const k=L==6?R(0,1):o;
+if(k==0){t=`${par(a)} + ${par(b)}`;v=a+b}else if(k==1){t=`${par(a)} − ${par(b)}`;v=a-b}else if(k==2){a=nz(-9,9);b=nz(-9,9);t=`${par(a)} × ${par(b)}`;v=a*b}else{b=nz(-9,9);v=nz(-9,9);a=b*v;t=`${par(a)} ÷ ${par(b)}`}}
+return{t:t+' = ?',a:v}}
+const keypad=d=>`<div class="kp">${['7','8','9','4','5','6','1','2','3',d?',':'−','0','⌫'].map(k=>`<button class="kb" data-k="${k}">${k}</button>`).join('')}</div><button class="btn" id="ok">Valider</button>`;
+function kbind(sub){const d=document.getElementById('cmd');let v='';const up=()=>{d.textContent=v||'\u00a0'};
+const key=k=>{if(k=='⌫')v=v.slice(0,-1);else if(k=='−')v=v[0]=='−'?v.slice(1):'−'+v;else if(k==','){if(!v.includes(','))v+=v?',':'0,'}else if(v.length<7)v+=k;up()};
+const ok=()=>{const n=parseFloat(v.replace('−','-').replace(',','.'));if(isNaN(n))return;v='';up();sub(n)};
+app.querySelectorAll('.kb').forEach(b=>b.onclick=()=>key(b.dataset.k));document.getElementById('ok').onclick=ok;
+document.onkeydown=e=>{if(/^\d$/.test(e.key))key(e.key);else if(e.key=='-'||e.key=='−')key('−');else if(e.key==','||e.key=='.')key(',');else if(e.key=='Backspace')key('⌫');else if(e.key=='Enter')ok()}}
+function cmMenu(){halt();S.cm=S.cm||{belts:[],kart:{}};const C0=S.cm;
+app.innerHTML=`<div class="top"><button id="bk">← Accueil</button></div>${bdrow()}<h1>Calcul mental</h1><p>Choisis ta ceinture, puis ton mode. Pour valider une ceinture : le défi Rapidité (10 calculs, au moins 9 bonnes réponses).</p>`+
+BELT.map((b,i)=>`<button class="chk" data-l="${i}" aria-current="${i==cml}"><span>${b[0]} ${b[1]}<br><small>${b[2]}${C0.kart[i]?` · record course ${C0.kart[i].toFixed(1).replace('.',',')} s`:''}</small></span><span>${C0.belts.includes(i)?'✅':''}</span></button>`).join('')+
+`<button class="btn" id="kart">🏎️ Course</button><button class="btn alt" id="spd">⚡ Rapidité (défi ceinture)</button>`;
+document.getElementById('bk').onclick=home;
+app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{cml=+b.dataset.l;app.querySelectorAll('[data-l]').forEach(x=>x.setAttribute('aria-current',x.dataset.l==cml))});
+document.getElementById('kart').onclick=()=>cmKart(cml);document.getElementById('spd').onclick=()=>cmSpeed(cml)}
+function cmSpeed(L){halt();const my=tok,N=10,sec=L==4||L>=6?10:8,miss=[];let i=0,ok=0,q=null,left=0;
+const nextQ=()=>{q=cmQ(L);left=sec;app.innerHTML=`<div class="top"><button id="bk">← Calcul mental</button><span>${i+1} / ${N}</span></div><div class="bar"><i id="tb" style="width:100%"></i></div><div class="card"><p class="cmq">${q.t}</p><div class="cmd" id="cmd">&nbsp;</div></div>${keypad(L==4)}`;
+document.getElementById('bk').onclick=cmMenu;kbind(ans);
+tm=setInterval(()=>{left-=.1;const b=document.getElementById('tb');if(b)b.style.width=Math.max(0,left/sec*100)+'%';if(left<=0)ans(null)},100)};
+const ans=n=>{if(tok!=my||!q)return;clearInterval(tm);const g=Math.abs(n-q.a)<1e-9,c=document.getElementById('cmd');if(g)ok++;else miss.push(`${q.t.replace(' = ?','')} = ${fm(q.a)}`);
+if(c)c.textContent=g?'✅':'❌ '+fm(q.a);q=null;document.onkeydown=null;setTimeout(()=>{if(tok!=my)return;i++;i<N?nextQ():fin()},g?400:1200)};
+const fin=()=>{S.cm=S.cm||{belts:[],kart:{}};const win=ok>=9,earned=win&&!S.cm.belts.includes(L);if(earned)S.cm.belts.push(L);S.xp+=ok*5+(earned?50:0);S.runs++;const nw=[];
+if(S.cm.belts.length>=BELT.length&&!S.bd.includes('Ceinture noire')){S.bd.push('Ceinture noire');nw.push('Ceinture noire')}save();
+app.innerHTML=`<h1 style="text-align:center">${win?BELT[L][0]:'💪'} ${ok} / ${N}</h1><p style="text-align:center">${win?(earned?`Ceinture ${BELT[L][1].toLowerCase()} obtenue ! Bravo !`:'Ceinture déjà obtenue, toujours aussi fort !'):'Il faut 9 bonnes réponses pour valider la ceinture. Encore un essai ?'}</p>`+(miss.length?`<div class="card"><b>À retenir</b><br>${miss.join('<br>')}</div>`:'')+(nw.length?`<div class="card"><b>Nouveau badge !</b><div class="badges">`+nw.map(x=>{const b=BADGES.find(y=>y[1]==x);return`<div class="bd"><span>${b[0]}</span><b>${b[1]}</b></div>`}).join('')+`</div></div>`:'')+`<button class="btn" id="re">Rejouer</button><button class="btn alt" id="ls">Mes ceintures</button><button class="btn alt" id="hm">Accueil</button>`;
+document.getElementById('re').onclick=()=>cmSpeed(L);document.getElementById('ls').onclick=cmMenu;document.getElementById('hm').onclick=home};
+nextQ()}
+function cmKart(L){halt();const my=tok,rv=.014+.001*L;let x=0,r=0,v=.009,last=0,t=0,q,fini=false;
+app.innerHTML=`<div class="top"><button id="bk">← Calcul mental</button><span id="spd"></span></div><div class="track"><div class="lane"><span class="kt" id="k1">🏎️</span><span class="fl">🏁</span></div><div class="lane"><span class="kt" id="k2">🚙</span><span class="fl">🏁</span></div></div><div class="card"><p class="cmq" id="qt"></p><div class="cmd" id="cmd">&nbsp;</div></div>${keypad(L==4)}`;
+document.getElementById('bk').onclick=cmMenu;
+const ask=()=>{q=cmQ(L);document.getElementById('qt').textContent=q.t},pos=(id,p)=>{document.getElementById(id).style.left=`calc(${p*100}% - ${p*36}px)`};
+const gauge=()=>{const k=Math.max(1,Math.round(v/.05*5));document.getElementById('spd').textContent='Vitesse '+'▮'.repeat(k)+'▯'.repeat(5-k)};
+kbind(n=>{if(fini)return;if(Math.abs(n-q.a)<1e-9)v=Math.min(.05,v+.007);else{v=Math.max(.004,v*.45);document.getElementById('cmd').textContent='💥'}ask()});
+const end=()=>{fini=true;const win=x>=1&&x>=r;halt();S.cm=S.cm||{belts:[],kart:{}};let rec='',nw=[];
+if(win){const p=S.cm.kart[L];if(!p||t<p){S.cm.kart[L]=t;rec=p?' Nouveau record !':''}if(!S.bd.includes('Pilote')){S.bd.push('Pilote');nw.push('Pilote')}}
+S.xp+=win?30:10;S.runs++;save();
+app.innerHTML=`<h1 style="text-align:center">${win?'🏆 1ʳᵉ place !':'🥈 2ᵉ place'}</h1><p style="text-align:center">Temps : ${t.toFixed(1).replace('.',',')} s.${rec}<br>${win?'Bravo, tu as battu ton rival !':'Réponds plus vite et sans erreur pour accélérer !'}</p>`+(nw.length?`<div class="card"><b>Nouveau badge !</b><div class="badges"><div class="bd"><span>🏎️</span><b>Pilote</b></div></div></div>`:'')+`<button class="btn" id="re">Rejouer</button><button class="btn alt" id="ls">Mes ceintures</button><button class="btn alt" id="hm">Accueil</button>`;
+document.getElementById('re').onclick=()=>cmKart(L);document.getElementById('ls').onclick=cmMenu;document.getElementById('hm').onclick=home};
+const frame=ts=>{if(tok!=my)return;if(!last)last=ts;const dt=Math.min(.1,(ts-last)/1000);last=ts;t+=dt;v=Math.max(.004,v-.003*dt);x+=v*dt;r+=rv*dt;pos('k1',Math.min(x,1));pos('k2',Math.min(r,1));gauge();if(x>=1||r>=1)return end();raf=requestAnimationFrame(frame)};
+ask();raf=requestAnimationFrame(frame)}
+const needS=t=>/simplifi|au maximum|irréductible/i.test(t);
+const nv=s=>{const t=norm(s).replace(/(cm[²³]?|dm[²³]?|km\/h|km|mm|°c|min|ml|cl|kg|m[²³]?|l|s|h|g|°)$/,'');return/^-?\d*\.?\d+$/.test(t)?Number(t):NaN};
+function okAns(q,val){const v=norm(val),R0=[].concat(q.r[0]).map(norm);if(R0.includes(v))return 1;
+const ref=R0.find(x=>/^-?\d+\/\d+$/.test(x));
+if(ref){const[c,d]=ref.split('/').map(Number),m1=v.match(/^(-?\d+)\/(\d+)$/);if(m1&&+m1[2]&&+m1[1]*d==+m1[2]*c)return needS(q.t)?3:2;const x=nv(val);if(!isNaN(x)&&Math.abs(x-c/d)<1e-9&&!needS(q.t))return 1}
+const num=R0.map(Number).find(x=>!isNaN(x));if(num!==undefined){const x=nv(val);if(!isNaN(x)&&Math.abs(x-num)<1e-9)return 1}
+return 0}
+const plain=s=>String(s==null?'':s).replace(/\{(\w+)\|(\w+)\}/g,'$1/$2').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+const ansPlain=q=>q.r&&q.t.includes('___')?q.r.map(x=>[].concat(x)[0]).join(' ; '):plain(q.d||'');
+const ansHtml=q=>q.r&&q.t.includes('___')?q.t.split('___').map((x,j,a)=>fr(x)+(j<a.length-1?'<b>'+[].concat(q.r[j])[0]+'</b>':'')).join(''):'<b>'+fr(q.d||'')+'</b>';
+function cp(t,id){const b=document.getElementById(id),fb=()=>{b.innerHTML=`<p>Copie ce texte pour l’envoyer à ton prof :</p><textarea class="ta" readonly rows="4">${esc(t)}</textarea>`;const x=b.querySelector('textarea');x.focus();x.select()};
+try{navigator.clipboard.writeText(t).then(()=>{b.innerHTML='<p>✅ Copié ! Colle-le dans un message pour ton prof.</p>'},fb)}catch(e){fb()}}
+const aggSt=st=>{S.st=S.st||{};Object.entries(st).forEach(([c,v])=>{const t=S.st[c]||[0,0];S.st[c]=[t[0]+v[0],t[1]+v[1]]})};
+const applyFs=()=>document.documentElement.style.setProperty('--f',[1,1.15,1.3][(S&&S.fs)||0]);
+const dk=d=>d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate(),dayKey=()=>dk(new Date());
+function streak(){const A=new Set(S.djs||[]);let d=new Date();if(!A.has(dk(d)))d.setDate(d.getDate()-1);let n=0;while(A.has(dk(d))){n++;d.setDate(d.getDate()-1)}return n}
+function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
+function dailyQs(k){const ids=CH.flatMap(t=>t[1]).map(c=>c[0]).filter(c=>!OFF.includes(c)),o=Math.random;Math.random=rng(k);try{return sh(ids).slice(0,10).map(id=>gen(id,new Set()))}finally{Math.random=o}}
+function startDaily(){const k=dayKey();run={qs:dailyQs(k),i:0,ok:0,fl:0,stat:{},res:[],daily:k,back:home};show()}
+function brevetHtml(){const T=Math.round((Date.now()-run.t0)/1000),mm=Math.floor(T/60),ss=String(T%60).padStart(2,'0');
+return`<p>⏱ Temps utilisé : ${mm} min ${ss} s sur ${Math.floor(run.limit/60)} min.</p><h2>Correction détaillée</h2>`+run.qs.map((q,i)=>{const l=(run.log||[]).find(x=>x[0]===q),g=l&&l[1];return`<details><summary><span>${g?'✅':'❌'} Question ${i+1}${l?'':' (sans réponse)'}</span></summary><div class="fb">${q.fig||''}<p>${fr(q.t)}</p>Réponse : ${ansHtml(q)}<ol>${q.st.map(x=>'<li>'+fr(x)+'</li>').join('')}</ol></div></details>`}).join('')}
+const SV=(h,b)=>`<svg class="fg" viewBox="0 0 310 ${h}" role="img" aria-label="Figure non à l’échelle">${b}</svg>`;
+function triBody(n,lab,mk,fl){const W=310,X=x=>fl?W-x:x,an=a=>fl?(a=='start'?'end':a=='end'?'start':a):a,T=(x,y,t,a,c)=>`<text x="${X(x)}" y="${y}" text-anchor="${an(a||'middle')}" ${c||''}>${t}</text>`;
+let b=`<polygon points="${X(80)},170 ${X(260)},170 ${X(80)},40" class="tri"/><path d="M${X(94)} 170 V156 H${X(80)}" class="ra"/>`;
+if(mk)b+=mk.at=='P'?`<path d="M${X(234)} 170 A26 26 0 0 ${fl?0:1} ${X(238.9)} 154.8" class="mkp"/>`+T(212,162,mk.t||'','end','class="mkt"'):`<path d="M${X(80)} 66 A26 26 0 0 ${fl?1:0} ${X(101.1)} 55.2" class="mkp"/>`+T(108,84,mk.t||'','start','class="mkt"');
+b+=T(66,188,n[0],'end')+T(274,188,n[1],'start')+T(66,38,n[2],'end');
+if(lab.rp)b+=T(170,198,lab.rp);if(lab.rq)b+=T(70,110,lab.rq,'end');if(lab.pq)b+=T(192,90,lab.pq,'start');
+return b}
+const triSVG=(n,lab,mk,fl)=>SV(218,triBody(n,lab,mk,fl)+'<text x="4" y="214" class="cap">Figure non à l’échelle</text>');
+function aohSVG(q){const fl=q.fl,X=x=>fl?310-x:x,L=['?','H','O','A'];let b=triBody(q.names,{},{at:q.mkat,t:''},fl);
+[[[80,170,260,170],170,170],[[80,170,80,40],80,105],[[260,170,80,40],170,105]].forEach(([c,mx,my],i)=>{b+=`<g class="sd" data-i="${i}" tabindex="0" role="button" aria-label="Côté ${i+1} : ${L[q.s[i]]}"><line x1="${X(c[0])}" y1="${c[1]}" x2="${X(c[2])}" y2="${c[3]}" class="hit"/><circle cx="${X(mx)}" cy="${my}" r="16" class="bdg${q.s[i]?' on':''}"/><text x="${X(mx)}" y="${my+5}" text-anchor="middle" class="bt">${L[q.s[i]]}</text></g>`});
+return SV(218,b+'<text x="4" y="214" class="cap">Figure non à l’échelle</text>')}
+function thalesSVG(a,k,e){const A=[155,24],B=[60,184],C=[260,184],f=(U,V)=>[U[0]+(V[0]-U[0])/k,U[1]+(V[1]-U[1])/k],D=f(A,B),E=f(A,C),tk=(x,y)=>`<path d="M${x-4} ${y+6} L${x+2} ${y-6} M${x+2} ${y+6} L${x+8} ${y-6}" class="ra"/>`;
+return SV(272,`<polygon points="${A} ${B} ${C}" class="tri"/><line x1="${D[0]}" y1="${D[1]}" x2="${E[0]}" y2="${E[1]}" class="ra"/>${tk((D[0]+E[0])/2-2,D[1])}${tk(153,184)}<text x="155" y="16" text-anchor="middle">A</text><text x="50" y="202" text-anchor="end">B</text><text x="270" y="202">C</text><text x="${D[0]-8}" y="${D[1]+4}" text-anchor="end">D</text><text x="${E[0]+8}" y="${E[1]+4}">E</text><text x="155" y="226" text-anchor="middle">AD = ${a} cm ; AB = ${a*k} cm</text><text x="155" y="246" text-anchor="middle">AE = ${e} cm ; AC = ?</text><text x="4" y="268" class="cap">Figure non à l’échelle · (DE) // (BC)</text>`)}
+function solidSVG(t,L){let b='';
+if(t=='cube'||t=='pave'){const w=t=='cube'?{L:L.a,l:L.a,h:L.a}:L;b=`<polygon points="50,80 110,35 220,35 160,80" class="tri"/><polygon points="160,80 220,35 220,125 160,170" class="tri"/><rect x="50" y="80" width="110" height="90" class="tri"/><text x="105" y="190" text-anchor="middle">${w.L}</text><text x="44" y="130" text-anchor="end">${w.h}</text><text x="68" y="50" text-anchor="end">${w.l}</text>`}
+else if(t=='pyr')b=`<polygon points="50,160 170,160 230,130 110,130" class="tri"/><path d="M140 25 L50 160 M140 25 L170 160 M140 25 L230 130" class="ra"/><path d="M140 25 L110 130 M140 25 V145" class="ra" stroke-dasharray="4 4"/><text x="134" y="92" text-anchor="end">${L.h}</text><text x="110" y="182" text-anchor="middle">${L.c}</text>`;
+else b=`<ellipse cx="150" cy="50" rx="70" ry="18" class="tri"/><path d="M80 50 V160 M220 50 V160 M80 160 A70 18 0 0 0 220 160" class="ra"/><path d="M150 50 H220" class="ra" stroke-dasharray="4 4"/><text x="186" y="68" text-anchor="middle">${L.r}</text><text x="232" y="110">${L.h}</text>`;
+return SV(210,b+'<text x="4" y="206" class="cap">Figure non à l’échelle</text>')}
+const enc=o=>'M3E1.'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+function clean(o){const x=Object.assign({name:'',xp:0,runs:0,perfect:0,ch:[],bd:[],ev:{},fun:[],cm:{},st:{},fs:0,djs:[],dj:null},o),obj=v=>v&&typeof v=='object'&&!Array.isArray(v)?v:{},ar=a=>Array.isArray(a)?a.filter(s=>typeof s=='string').map(s=>s.slice(0,40)):[],c3=v=>Math.min(3,Math.max(0,+v||0));
+x.name=String(x.name).slice(0,16);x.xp=+x.xp||0;x.runs=+x.runs||0;x.perfect=+x.perfect||0;x.fs=[0,1,2].includes(+x.fs)?+x.fs:0;
+x.ch=ar(x.ch).filter(c=>NM[c]);x.bd=ar(x.bd).filter(b=>BADGES.some(y=>y[1]==b));x.fun=ar(x.fun).filter(s=>/^[a-z]\d*$/.test(s));x.djs=(Array.isArray(x.djs)?x.djs:[]).filter(Number.isInteger).slice(-60);
+const ev={};Object.entries(obj(x.ev)).forEach(([c,e])=>{if(NM[c]&&e&&typeof e=='object')ev[c]={last:c3(e.last),best:c3(e.best),n:+e.n||0,date:String(e.date||'').replace(/[^0-9/]/g,'').slice(0,10)}});x.ev=ev;
+const st={};Object.entries(obj(x.st)).forEach(([c,v])=>{if(NM[c]&&Array.isArray(v))st[c]=[+v[0]||0,+v[1]||0]});x.st=st;
+const cm=obj(x.cm),kt={};Object.entries(obj(cm.kart)).forEach(([k,v])=>{if(+k>=0&&+k<BELT.length&&+v>0)kt[k]=+v});
+x.cm={belts:(Array.isArray(cm.belts)?cm.belts:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<BELT.length),kart:kt,v2:1};
+x.dj=x.dj&&typeof x.dj=='object'?{k:+x.dj.k||0,ok:+x.dj.ok||0,n:+x.dj.n||0}:null;return x}
+const dec=t=>{t=String(t).trim();if(!t.startsWith('M3E1.')||t.length>200000)throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(t.slice(5)))));if(!o||typeof o!='object'||typeof o.name!='string'||!o.name.trim())throw 0;return clean(o)};
+function bilan(){halt();const tot=CH.flatMap(t=>t[1]).filter(c=>!OFF.includes(c[0])).length,ev=Object.entries(S.ev||{}).filter(([c])=>NM[c]),acq=ev.filter(([,e])=>e.last==3).length,cb=(S.cm&&S.cm.belts)||[],bs=cb.map(i=>BELT[i][0]).join(' ');
+const fb=Object.entries(S.st||{}).filter(([c,v])=>NM[c]&&v[1]>=5).map(([c,v])=>[NM[c],Math.round(100*v[0]/v[1]),v[1]]).filter(x=>x[1]<70).sort((a,b)=>a[1]-b[1]).slice(0,5),rv=ev.filter(([,e])=>e.last<=1).map(([c])=>NM[c]);
+const res=`Bilan Maths 3e – pseudo : ${S.name} – le ${new Date().toLocaleDateString('fr-FR')} – ${S.xp} points – ${S.runs} séries – notions acquises : ${acq}/${tot} – ceintures : ${bs||'aucune'}`;
+app.innerHTML=`<div class="top"><button id="bk">← Accueil</button></div>${bdrow()}<h1>Mon bilan</h1><div class="card"><b>${S.xp} points</b> · ${S.runs} séries terminées<br>Notions acquises (3 étoiles) : <b>${acq} / ${tot}</b><br>Ceintures : ${bs||'pas encore'}<br>Badges : ${S.bd.length} / ${BADGES.length}</div><h2>À revoir</h2><div class="card">${fb.length||rv.length?(rv.length?`<b>Notions à retravailler (évaluations)</b><br>${rv.join('<br>')}${fb.length?'<br><br>':''}`:'')+(fb.length?`<b>Chapitres les moins réussis</b><br>${fb.map(x=>`${x[0]} : ${x[1]} % (${x[2]} questions)`).join('<br>')}`:''):'Rien à signaler pour l’instant : continue comme ça !'}</div><h2>Résumé pour mon prof</h2><button class="btn alt" id="rs">📋 Copier mon résumé</button><div id="rsm"></div><h2>Sauvegarde</h2><p>Ta progression est enregistrée sur ce téléphone, sous ton pseudo. Pour la garder si tu changes de téléphone ou de navigateur, fais une sauvegarde de temps en temps.</p><button class="btn" id="sv">📋 Copier mon code de sauvegarde</button><button class="btn alt" id="dl">💾 Télécharger la sauvegarde</button><div id="svm"></div><button class="btn alt" id="rt">📥 Restaurer une sauvegarde</button><div id="rtm"></div>`;
+document.getElementById('bk').onclick=home;document.getElementById('rs').onclick=()=>cp(res,'rsm');document.getElementById('sv').onclick=()=>cp(enc(S),'svm');
+document.getElementById('dl').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([enc(S)],{type:'text/plain'}));a.download='sauvegarde-maths-'+S.name.replace(/[^a-z0-9]/gi,'_')+'.txt';document.body.appendChild(a);a.click();a.remove();document.getElementById('svm').innerHTML='<p>Fichier téléchargé (regarde dans tes téléchargements).</p>'}catch(e){cp(enc(S),'svm')}};
+document.getElementById('rt').onclick=()=>{const r=document.getElementById('rtm');r.innerHTML='<p>Colle ici ton code de sauvegarde :</p><textarea class="ta" id="rta" rows="4" aria-label="Code de sauvegarde"></textarea><button class="btn" id="rgo">Restaurer</button><div id="rtr"></div>';
+document.getElementById('rgo').onclick=()=>{const o=(()=>{try{return dec(document.getElementById('rta').value)}catch(e){return null}})(),z=document.getElementById('rtr');
+if(!o){z.innerHTML='<div class="fb bad">Ce code n’est pas valide. Copie-le en entier, depuis « M3E1. » jusqu’à la fin.</div>';return}
+z.innerHTML=`<div class="fb">Sauvegarde de <b>${esc(o.name)}</b> : ${o.xp} points, ${o.runs} séries. Elle remplacera la progression actuelle sur ce téléphone.</div><button class="btn" id="yes">Oui, restaurer</button><button class="btn alt" id="no">Annuler</button>`;
+document.getElementById('no').onclick=()=>{z.innerHTML=''};document.getElementById('yes').onclick=()=>{S=o;user=o.name.toLowerCase();save();home()}}}}
+function show(){halt();const{qs,i}=run;if(i>=qs.length)return end();const q=qs[i];
+const kind=q.lv||{aoh:'Schéma à compléter',qcm:'Quiz',saisie:'À saisir',flash:'Flash ⚡',trous:'Texte à trous',mots:'Mots à placer'}[q.k];
+let z='';
+if(q.k=='qcm')z=`${q.fig||''}<p class="q">${fr(q.t)}</p>`+q.o.map((o,j)=>`<button class="opt" data-j="${j}">${fr(o)}</button>`).join('');
+else if(q.k=='saisie'||q.k=='flash')z=`${q.fig||''}<p class="q">${fr(q.t)}</p>${q.h?`<p>${q.h}</p>`:''}<input class="ans" id="a" autocomplete="off" aria-label="Ta réponse"><button class="btn" id="v">Vérifier</button>`;
+else if(q.k=='trous')z=`<p class="q">${q.t.split('___').map((s,j,a)=>fr(s)+(j<a.length-1?`<input class="blank" data-i="${j}" autocomplete="off" aria-label="Trou ${j+1}">`:'')).join('')}</p><button class="btn" id="v">Vérifier</button>`;
+else if(q.k=='aoh')z=`<p class="q">${q.t}</p><div id="fgz"></div><button class="btn" id="v">Vérifier</button>`;
+else z='<div id="z"></div><button class="btn" id="v" disabled>Vérifier</button>';
+app.innerHTML=`<div class="top"><button id="q">← Quitter</button><span>${i+1} / ${qs.length}${run.brevet?' · <b id="bt"></b>':''}</span></div><div class="bar"><i style="width:${i/qs.length*100}%"></i></div><div class="card">${q.sec?'<span class="timer" id="t"></span>':''}<p class="kind">${kind} · ${NM[q.ch]}</p>${z}${run.brevet?'':'<button class="btn alt" id="hn">💡 Indice</button><div id="hint"></div>'}<div id="fb"></div></div>`;
+document.getElementById('q').onclick=home;
+const v=document.getElementById('v');
+const hn=document.getElementById('hn');if(hn)hn.onclick=()=>{document.getElementById('hint').innerHTML='<div class="fb">💡 '+fr(q.hint||q.st[0])+'</div>'};
+if(q.k=='qcm')document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>done(+b.dataset.j==q.a,b));
+else if(q.k=='saisie'||q.k=='flash'){const a=document.getElementById('a');a.focus();v.onclick=()=>{const c=okAns(q,a.value);done(c==1||c==2,undefined,c)};a.onkeydown=e=>{if(e.key=='Enter')v.click()}}
+else if(q.k=='trous'){const f=document.querySelectorAll('.blank');f[0].focus();v.onclick=()=>done([...f].every((x,j)=>alts(q.r[j]).includes(norm(x.value))))}
+else if(q.k=='aoh'){const fz=document.getElementById('fgz');q.s=q.s||[0,0,0];const draw=()=>{fz.innerHTML=aohSVG(q);fz.querySelectorAll('.sd').forEach(g=>{g.onclick=()=>{if(q.done)return;q.s[+g.dataset.i]=(q.s[+g.dataset.i]+1)%4;draw()};g.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();g.onclick()}}})};draw();v.onclick=()=>done(q.s.every((x,j)=>x==q.sol[j]))}
+else{const zn=document.getElementById('z');const draw=()=>{zn.innerHTML=`<p class="q">${q.t.split('___').map((s,j,a)=>fr(s)+(j<a.length-1?`<button class="slot" data-s="${j}">${q.f[j]<0?'…':q.bank[q.f[j]]}</button>`:'')).join('')}</p><div class="chips">${q.bank.map((w,j)=>`<button class="chip" data-c="${j}" ${q.f.includes(j)?'disabled':''}>${w}</button>`).join('')}</div>`;
+zn.querySelectorAll('.slot').forEach(b=>b.onclick=()=>{if(q.done)return;q.f[+b.dataset.s]=-1;draw()});
+zn.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{if(q.done)return;const k=q.f.indexOf(-1);if(k>=0){q.f[k]=+b.dataset.c;draw()}});v.disabled=q.f.includes(-1)};draw();
+v.onclick=()=>done(q.f.every((x,j)=>alts(q.r[j]).includes(norm(q.bank[x]))))}
+if(run.brevet){const upd=()=>{const l=run.limit-Math.floor((Date.now()-run.t0)/1000),b=document.getElementById('bt'),r=Math.max(l,0);if(b)b.textContent='⏱ '+Math.floor(r/60)+':'+String(r%60).padStart(2,'0');if(l<=0){halt();end()}};upd();tm=setInterval(upd,500)}
+if(q.sec){let s=q.sec;const t=document.getElementById('t');t.textContent=s+' s';tm=setInterval(()=>{s--;t.textContent=s+' s';if(s<=0){halt();done(false)}},1000)}}
+function done(good,btn,code){halt();const q=run.qs[run.i];if(q.done)return;q.done=1;if(good){run.ok++;if(q.k=='flash')run.fl++}(run.res=run.res||[]).push([q.lv,good]);
+const s=run.stat[q.ch]=run.stat[q.ch]||[0,0];s[1]++;if(good)s[0]++;
+if(run.brevet){(run.log=run.log||[]).push([q,good]);run.i++;return show()}
+document.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(j==q.a)b.classList.add('ok')});if(btn&&!good)btn.classList.add('ko');
+document.querySelectorAll('.blank,#a,.slot,.chip').forEach(e=>e.disabled=true);const v=document.getElementById('v');if(v)v.remove();const hb=document.getElementById('hn');if(hb)hb.remove();
+const ans=ansHtml(q);
+document.getElementById('fb').innerHTML=`<div class="fb ${good?'good':'bad'}"><b>${good?(code==2?'Juste !':'Bravo !'):'Pas tout à fait.'}</b>${code==2?'<br>Ta fraction peut encore se simplifier.':''}${code==3?'<br>Ta fraction est égale à la bonne réponse, mais l’énoncé demande de la simplifier au maximum.':''}<br>Réponse : ${ans}<br><br><b>Correction détaillée</b><ol>${q.st.map(x=>'<li>'+fr(x)+'</li>').join('')}</ol></div><button class="btn" id="nx">Suivant</button><button class="btn alt" id="sg">🚩 Signaler cette question</button><div id="sgm"></div>`;
+const nx=document.getElementById('nx');nx.onclick=()=>{run.i++;show()};document.getElementById('sg').onclick=()=>cp('Signalement – Maths 3e – '+(NM[q.ch]||'')+' – Question : '+plain(q.t)+' – Réponse attendue : '+ansPlain(q),'sgm');nx.focus()}
+function end(){if(run.ev)return endEval();const{ok,qs,fl,stat}=run,n=qs.length,pts=ok*10+(ok==n&&n>=5?10:0);
+S.xp+=pts;S.runs++;aggSt(stat);let dm='';if(run.daily){if(!(S.dj&&S.dj.k==run.daily)){S.dj={k:run.daily,ok,n};S.djs=(S.djs||[]).concat(run.daily).slice(-60);S.xp+=20;dm=' Défi du jour enregistré : +20 points !'}else dm=' (Défi déjà enregistré aujourd’hui : cette série est un entraînement.)'}if(ok==n&&n>=5)S.perfect++;Object.keys(stat).forEach(c=>{if(!S.ch.includes(c))S.ch.push(c)});
+const g=[[1,'Premier pas'],[S.runs>=3,'Régulier'],[S.perfect>0,'Sans faute'],[fl>=3,'Éclair'],[S.ch.length>=5,'Explorateur'],[n>=20,'Marathon']],nw=[];
+g.forEach(([c,nm])=>{if(c&&!S.bd.includes(nm)){S.bd.push(nm);nw.push(nm)}});save();
+app.innerHTML=`<h1>${ok} / ${n}</h1><p>+${pts} points.${dm}</p>${run.brevet?brevetHtml():''}<div class="card"><b>Par chapitre</b>`+Object.entries(stat).map(([c,v])=>`<br>${NM[c]} : ${v[0]} / ${v[1]}`).join('')+`</div>`+(nw.length?`<div class="card"><b>Nouveau badge !</b><div class="badges">`+nw.map(x=>{const b=BADGES.find(y=>y[1]==x);return `<div class="bd"><span>${b[0]}</span><b>${b[1]}</b></div>`}).join('')+`</div></div>`:'')+`<button class="btn" id="chg">Choisir de nouvelles questions</button><button class="btn alt" id="hm">Accueil</button>`;
+document.getElementById('chg').onclick=()=>run.back?run.back():setup(rub);document.getElementById('hm').onclick=home}
+login();
+</script></body></html>
